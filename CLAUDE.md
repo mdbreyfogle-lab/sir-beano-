@@ -1,0 +1,48 @@
+# Sir Beano: notes for Claude
+
+A Vampire Survivors-style backyard bullet-hell game. Sir Beano (a bichon knight, 18 lb) and his companion
+Lady Goose (a maltese puppy, 8 lb) share one health bar and one set of upgrades. The owner plays it on a TCL Google TV
+through the Android TV app in `tv-app/`, and changes are often requested remotely so his wife can play the new version.
+
+## How updates reach the TV
+
+- GitHub Pages serves `index.html` from `main` at **https://mdbreyfogle-lab.github.io/sir-beano-/**
+  (the repository name ends in a hyphen).
+- The TV app loads that address on launch and falls back to its bundled copy when offline.
+  Pushing to `main` is how a game change ships. No app rebuild is needed.
+
+## Routine for a game change
+
+1. Edit `index.html`.
+2. Bump `GAME_VERSION` near the top of the script (e.g. 1.7 → 1.8). The main menu shows it, with "online" or
+   "offline copy" in the app, so the owner can tell the update arrived.
+3. Check it: syntax-check the extracted `<script>` with `node --check`, then play it headless with Playwright
+   (Chromium is preinstalled). Try the TV flow too (`index.html#tv`): Enter starts, arrows move, Enter pauses,
+   and arrows plus Enter work every menu.
+4. Commit and push to `main`. Pages redeploys in about a minute ("pages build and deployment" in Actions).
+5. Tell the owner to close and reopen Sir Beano on the TV and check the version number.
+
+## The code
+
+- `index.html` is the whole game: canvas, inline JS, synthesized Web Audio, and no external files.
+  Sprites are drawn in code. The pause-screen portrait (`SPLASH`) is an embedded base64 PNG.
+- Main pieces: `TYPES` (enemies), `UP` (weapons and passives), `P` (player and Goose state), `G` (run state),
+  `newGame()`, `update(dt)`, `draw()`. Menus go through `show(html)`, `startMenu()`, `pause()`, `levelUp()` and `end()`.
+- Game states: `menu`, `play`, `level`, `pause`, `quit` (the leave-run confirmation) and `over`.
+- Input must keep working with keyboard, touch, gamepad and the TV remote D-pad. The app bridge calls
+  `tvButton`, `tvStick`, `tvBack`, `tvPause` and `sbIdle`: keep those names and what they return.
+- Saves go through `store`, which uses the app's `window.SirBeanoApp` when present and `localStorage` otherwise.
+  Keys: `sb-best`, `sb-music`, `sb-sfx`.
+- Characters drawn from the owner's family: Beano, Lady Goose and "Mommy" (the owner's wife, who comes in at low
+  health for "Mommy's kisses"). Keep them affectionate and kind.
+
+## Rebuilding the TV app (rare)
+
+Only for changes to the app itself, or to refresh its offline copy.
+- **The signing key:** `tv-app/sirbeano.p12` is **not** in this repository and must never be committed. Ask the
+  owner to attach `SirBeano-tv-source.zip`, which contains it. Every update must be signed with the same key.
+- **Tools:** Ubuntu packages, because Google's SDK downloads are blocked in cloud sessions:
+  `apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23`.
+- **Build:** run `VERSION_CODE=<last+1> VERSION_NAME=<x.y.z> tv-app/build.sh`.
+  The last build was `VERSION_CODE=10` (1.7.2). The app's address is in `tv-app/game-url.txt`.
+- **Install:** send the APK to the owner, who installs it on the TV with Send Files to TV.
