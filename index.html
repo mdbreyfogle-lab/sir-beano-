@@ -109,7 +109,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.10';
+const GAME_VERSION='1.11';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -624,10 +624,45 @@ const HPBITS={
   for(const [id,x,y,at] of[['z1',B.x+16,26,.05],['z2',L.x+12,32,.3],['z3',B.x+18,24,.5],['z4',L.x+12,32,.8]])if(u>at&&hpOnce(id))HP.fx.push({k:'t',s:'z',x,y,vx:4,vy:-7,life:2.2,max:2.2,col:'#cfe9ff',z:1});}},
  stir:{dur:()=>2.6,f(u,bt,B,L){const up=hpPh(u,0,.15)*(1-hpPh(u,.75,.95));HPBITS.nap.f(.2,bt,B,L);B.zz=up<.5;B.r=hpL(.14,-.12,up);B.sy=hpL(.8,.95,up);
   if(hpOnce('m'))hpSay('five more minutes…',HP.BX-10,12,2,'#cfe9ff');}},
+ /* Mommy's visits: she walks in from the right, plays, and walks back out. She is drawn at 72% scale to fit the lawn. */
+ momKiss:{dur:()=>8,f(u,bt,B,L,M){hpMomWalk(u,bt,M,140);const c=hpPh(u,.2,.28)*(1-hpPh(u,.7,.78));M.c=c;
+  if(u>.3&&u<.7){M.blow=(bt*2.5|0)%2===0;if(hpOnce('m'))hpSay('mwah!',M.x,8,1.2,'#ff9fcb');
+   for(const [id,at,tx] of[['k1',.33,L.x],['k2',.43,B.x],['k3',.53,L.x],['k4',.63,B.x]])if(u>at&&hpOnce(id))HP.fx.push({k:'h',x:M.x-3,y:24,vx:(tx-M.x+3)/1.1,vy:-4,life:1.3,max:1.3});}
+  if(u>.42&&u<.78){const e=1-hpPh(u,.72,.78);B.h=Math.abs(Math.sin(bt*7))*5*e;L.h=Math.abs(Math.sin(bt*8+1))*6*e;B.wav=Math.sin(bt*16)*5;}
+  if(u>.6&&hpOnce('l'))hpSay('love you Mommy!',HP.LX+18,12,1.4,'#ffd36b');}},
+ momFetch:{dur:()=>9,f(u,bt,B,L,M){hpMomWalk(u,bt,M,150,.15,.87);const hx=M.x-2,hy=HP.GY-27;
+  if(u<.2){if(u>.15)HP.prop={k:'ball',x:hx,y:hy};}
+  else if(u<.36){const p=(u-.2)/.16;HP.prop={k:'ball',x:hpL(hx,14,p),y:hpL(hy,HP.GY-3,p)-Math.sin(Math.PI*p)*30};if(hpOnce('t'))hpSay('go get it!',M.x,8,1.2,'#ff9fcb');}
+  else if(u<.44){const p=(u-.36)/.08;HP.prop={k:'ball',x:14,y:HP.GY-3-Math.abs(Math.sin(p*Math.PI*2))*6*(1-p)};}
+  if(u>.21&&u<.44){const p=hpPh(u,.21,.42);B.x=hpL(HP.BX,34,p);L.x=hpL(HP.LX,26,p);B.f=L.f=-1;B.st=bt*16;L.st=bt*18;B.h=Math.abs(Math.sin(bt*14))*2.5;L.h=Math.abs(Math.sin(bt*16))*3;B.dust=L.dust=p<1;L.z=-.2;}
+  else if(u>=.44&&u<.47){B.x=34;L.x=26;B.f=L.f=-1;B.r=.3;L.z=-.2;}
+  else if(u>=.47&&u<.78){const p=hpPh(u,.47,.72);B.x=hpL(34,124,p);L.x=hpL(26,98,p);B.st=bt*12;L.st=bt*14;B.h=Math.abs(Math.sin(bt*10))*2*(1-p);L.h=Math.abs(Math.sin(bt*11))*2.5*(1-p);B.wav=Math.sin(bt*16)*4;}
+  else if(u>=.78){const p=hpPh(u,.8,.95);B.x=hpL(124,HP.BX,p);L.x=hpL(98,HP.LX,p);B.f=L.f=p>0&&p<1?-1:1;B.st=L.st=p>0&&p<1?bt*10:0;}
+  if(u>=.44&&u<.73)HP.prop={k:'ball',x:B.x+B.f*19,y:HP.GY-18-B.h};
+  else if(u>=.73&&u<.86)HP.prop={k:'ball',x:143,y:HP.GY-3};
+  M.c=hpPh(u,.73,.77)*(1-hpPh(u,.82,.86));if(u>.75&&hpOnce('g')){hpSay('good pups!',M.x,8,1.3,'#ff9fcb');hpHeart(B.x+6,24);hpHeart(L.x+4,28);}}},
+ momParade:{dur:()=>9,f(u,bt,B,L,M){M.on=1;M.z=-.5;
+  const out=u<.45,mx=out?hpL(195,-30,hpE(u/.45)):u<.55?-30:hpL(-30,195,hpE((u-.55)/.45));M.x=mx;M.st=u<.45||u>.55?bt*9:0;
+  const gx=Math.min(HP.LX,mx+26),bx=Math.min(HP.BX,mx+50);L.x=gx;B.x=bx;
+  if(gx<HP.LX){L.f=out?-1:1;L.st=bt*12;L.h=Math.abs(Math.sin(bt*10))*2.5;}if(bx<HP.BX){B.f=out?-1:1;B.st=bt*10;B.h=Math.abs(Math.sin(bt*9+1))*2;B.wav=Math.sin(bt*14)*4;}
+  if(u>.05&&hpOnce('f'))hpSay('follow the leader!',100,8,1.4,'#ff9fcb');
+  for(let i=1;i<9;i++)if(u>i*.1&&(u<.42||u>.6)&&hpOnce('n'+i))HP.fx.push({k:'t',s:i%2?'♪':'♫',x:Math.max(12,Math.min(158,mx+rnd(-6,6))),y:16,vx:rnd(-5,5),vy:-8,life:1.2,max:1.2,col:'#ffd36b'});}},
+ momDance:{dur:()=>8,f(u,bt,B,L,M){hpMomWalk(u,bt,M,138);
+  if(u>.18&&u<.82){const e=hpPh(u,.18,.24)*(1-hpPh(u,.76,.82));M.r=Math.sin(bt*5)*.12*e;M.c=.25*Math.abs(Math.sin(bt*5))*e;
+   B.h=Math.abs(Math.sin(bt*5))*7*e;L.h=Math.abs(Math.sin(bt*5+1.5))*8*e;if(e>.5){B.f=Math.sin(bt*2.5)>0?1:-1;L.f=Math.sin(bt*2.5+1.5)>0?1:-1;}B.wav=Math.sin(bt*10)*5;
+   if(hpOnce('d'))hpSay('dance party!',85,8,1.4);
+   const i=bt*2|0;if(hpOnce('n'+i)){const w=[B,L,M][i%3];HP.fx.push({k:'t',s:i%2?'♪':'♫',x:w.x+rnd(-6,6),y:18,vx:rnd(-5,5),vy:-9,life:1.1,max:1.1,col:'#ffd36b'});}}}},
+ momRubs:{dur:()=>8,f(u,bt,B,L,M){hpMomWalk(u,bt,M,81);M.z=-1;M.c=hpPh(u,.18,.26)*(1-hpPh(u,.74,.82));
+  const down=hpPh(u,.22,.32),up=hpPh(u,.68,.78);L.r=Math.PI*down+Math.PI*up;L.h=Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.22)/.1)))*4+Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.68)/.1)))*4;
+  if(u>.32&&u<.68){L.st=bt*16;L.bob=Math.sin(bt*12)*.6;B.wav=Math.sin(bt*16)*5;B.h=Math.abs(Math.sin(bt*6))*3;B.f=-1;}
+  if(u>.33&&hpOnce('b'))hpSay('belly rubs!',M.x,8,1.4,'#ff9fcb');if(u>.45&&hpOnce('h'))hpHeart(HP.LX,28);if(u>.58&&hpOnce('h2')){hpHeart(HP.BX,24);hpSay("who's my good pups?",M.x,12,1.4,'#ff9fcb');}}},
  hop:{dur:()=>1.8,f(u,bt,B,L){B.h=Math.abs(Math.sin(u*Math.PI*2))*10;L.h=Math.abs(Math.sin(u*Math.PI*2+.6))*12;B.wav=Math.sin(bt*16)*5;if(hpOnce('h')){hpHeart(B.x,22);hpHeart(L.x,26);}}}
 };
-const HPPLAY=['zoomies','tug','fetch','bow','spin','roll','sneeze'];
-function hpNext(name){if(!name&&HP.mode==='nap')name='nap';if(!name){if(HP.bit!=='idle')name='idle';else{const c=(HP.mode==='party'?HPPLAY.concat('breakfast','breakfast'):HPPLAY).filter(k=>k!==HP.last);name=c[Math.random()*c.length|0];HP.last=name;}}
+const HPPLAY=['zoomies','tug','fetch','bow','spin','roll','sneeze'],HPMOM=['momKiss','momFetch','momParade','momDance','momRubs'];
+function hpMomWalk(u,bt,M,tx,a,b){a=a||.15;b=b||.85;M.on=1;if(u<a){M.x=hpL(195,tx,hpE(u/a));M.st=bt*9;}else if(u>b){M.x=hpL(tx,195,hpE((u-b)/(1-b)));M.st=bt*9;}else M.x=tx;}
+function hpMom(g,M){const k=.72;g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(M.x,HP.GY,13*k,2.2,0,0,TAU);g.fill();
+ g.save();g.translate(M.x,HP.GY-M.h);g.scale(k,k);g.rotate(M.r);drawMom(g,M.st,M.c,M.blow);g.restore();}
+function hpNext(name){if(!name&&HP.mode==='nap')name='nap';if(!name){if(HP.bit!=='idle')name='idle';else{const c=(HP.mode==='party'?HPPLAY.concat('breakfast','breakfast'):HP.mode==='pause'?HPMOM.concat(HPMOM,HPPLAY):HPPLAY.concat(HPMOM)).filter(k=>k!==HP.last);name=c[Math.random()*c.length|0];HP.last=name;}}
  HP.bit=name;HP.bt=0;HP.dur=HPBITS[name].dur();HP.flags={};}
 function hpPet(){if(HP.still)return;if(HP.mode==='nap'){if(HP.bit!=='stir')hpNext('stir');}else if(HP.bit!=='hop'){hpNext('hop');HP.last='';}}
 function hpPup(g,p,isB){const fo=isB?15:10.5,pv=isB?-2:-4,k=p.k||1;
@@ -641,12 +676,12 @@ function heroTick(dt){const c=panel.querySelector('#herocv');if(!c)return;
  const cw=c.clientWidth,ch=c.clientHeight;if(!cw)return;const pw=Math.round(cw*DPR),phh=Math.round(ch*DPR);if(c.width!==pw||c.height!==phh){c.width=pw;c.height=phh;}
  if(!c.dataset.on){c.dataset.on=1;c.addEventListener('pointerdown',hpPet);HP.fx=[];HP.last='';hpNext(HP.mode==='nap'?'nap':HP.mode==='party'?'breakfast':'idle');}
  if(HP.still)dt=0;HP.t+=dt;HP.bt+=dt;if(HP.bt>=HP.dur)hpNext();
- const t=HP.t,B={x:HP.BX,h:0,f:1,st:0,bob:Math.sin(t*2)*.6,wav:Math.sin(t*3)*2,r:0,z:0},L={x:HP.LX,h:0,f:1,st:0,bob:Math.sin(t*2.6+1)*.5,r:0,z:1};
- HP.prop=null;HP.stars=null;HPBITS[HP.bit].f(HP.still?0:HP.bt/HP.dur,HP.bt,B,L);
+ const M={on:0,x:195,h:0,st:0,c:0,blow:false,r:0,z:-.5},t=HP.t,B={x:HP.BX,h:0,f:1,st:0,bob:Math.sin(t*2)*.6,wav:Math.sin(t*3)*2,r:0,z:0},L={x:HP.LX,h:0,f:1,st:0,bob:Math.sin(t*2.6+1)*.5,r:0,z:1};
+ HP.prop=null;HP.stars=null;HPBITS[HP.bit].f(HP.still?0:HP.bt/HP.dur,HP.bt,B,L,M);
  const g=c.getContext('2d'),s=c.width/HP.W;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(s,0,0,s,0,0);
  const gr=g.createRadialGradient(85,HP.GY,4,85,HP.GY,80);gr.addColorStop(0,'rgba(80,150,95,.35)');gr.addColorStop(1,'rgba(80,150,95,0)');g.fillStyle=gr;g.beginPath();g.ellipse(85,HP.GY,85,9,0,0,TAU);g.fill();
  if(HP.mode==='nap'){g.fillStyle='#5a3c28';g.beginPath();g.roundRect(38,HP.GY-3,90,7,2.5);g.fill();g.fillStyle='#7d5638';g.beginPath();g.roundRect(40,HP.GY-2,86,4.4,2);g.fill();g.strokeStyle='#5a3c28';g.lineWidth=.5;g.beginPath();for(let x=44;x<124;x+=3){g.moveTo(x,HP.GY-1.6);g.lineTo(x,HP.GY+2);}g.stroke();}
- const pups=[[B,1],[L,0]].sort((a,b)=>a[0].z-b[0].z);for(const [p,isB] of pups)hpPup(g,p,isB);
+ const cast=[[B,1],[L,0]];if(M.on)cast.push([M,2]);cast.sort((a,b)=>a[0].z-b[0].z);for(const [p,w] of cast)w===2?hpMom(g,p):hpPup(g,p,w);
  const pr=HP.prop;
  if(pr&&pr.k==='bowl'&&pr.a>0){g.globalAlpha=pr.a;const x=pr.x,y=HP.GY;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y+.5,9,2,0,0,TAU);g.fill();
   g.fillStyle='#2b49a8';g.beginPath();g.moveTo(x-8,y-6);g.lineTo(x+8,y-6);g.lineTo(x+6,y);g.lineTo(x-6,y);g.closePath();g.fill();g.fillStyle='#4f7dff';g.fillRect(x-8,y-6.5,16,2);
@@ -691,7 +726,7 @@ function choose(k){
   if(k==='vigor'){P.max+=20;P.hp=Math.min(P.max,P.hp+20);}if(k==='swift')P.spd*=1.09;if(k==='reach')G.magnet*=1.35;if(k==='might')G.might+=.12;if(k==='haste')G.haste*=.92;if(k==='mend')G.regen+=.5;}
  G.pend--;if(G.pend>0)levelUp();else{state='play';ov.hidden=true;blurAll();}
 }
-function pause(){if(state==='play'){state='pause';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano in a knight's helmet with a blue plume and shield, and Lady Goose in a tall pink hennin with a veil"><div class="pzt"><h2>Paused</h2><p>Beano and Lady Goose sit. Good dogs.</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level</span></div><div class="pzb"><button class="btn" id="res">Resume</button><button class="btn ghost" id="quit">Main menu</button></div>${optHtml()}</div></div>`);document.getElementById('res').onclick=resume;document.getElementById('quit').onclick=askQuit;bindOpts();}else if(state==='pause')resume();}
+function pause(){if(state==='play'){state='pause';HP.mode='pause';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano in a knight's helmet with a blue plume and shield, and Lady Goose in a tall pink hennin with a veil"><div class="pzt">${heroPlay}<h2>Paused</h2><p>Beano and Lady Goose take a play break, and Mommy often comes out to join in.</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level</span></div><div class="pzb"><button class="btn" id="res">Resume</button><button class="btn ghost" id="quit">Main menu</button></div>${optHtml()}</div></div>`);document.getElementById('res').onclick=resume;document.getElementById('quit').onclick=askQuit;bindOpts();}else if(state==='pause')resume();}
 function askQuit(){if(state!=='pause')return;state='quit';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano and Lady Goose in costume"><div class="pzt"><h2>Back to the main menu?</h2><p class="warn">This run will end. You survived <b>${fmt(G.t)}</b> and chased off <b>${G.kills}</b> pests.</p><div class="pzb"><button class="btn" id="stay">Keep playing</button><button class="btn ghost" id="leave">Leave run</button></div></div></div>`);document.getElementById('stay').onclick=resume;document.getElementById('leave').onclick=quitRun;}
 function quitRun(){const best=+store.get('sb-best')||0;if(G.t>best)store.set('sb-best',G.t);newGame();startMenu();}
 function resume(){state='play';ov.hidden=true;blurAll();last=performance.now();}
@@ -753,7 +788,7 @@ function pollPad(){
 }
 
 /* ---------- loop ---------- */
-function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;pollPad();musicTick();if(state==='play')update(dt);if(W>0)draw();if((state==='menu'||state==='over')&&!ov.hidden)heroTick(dt);requestAnimationFrame(frame);}
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;pollPad();musicTick();if(state==='play')update(dt);if(W>0)draw();if((state==='menu'||state==='over'||state==='pause')&&!ov.hidden)heroTick(dt);requestAnimationFrame(frame);}
 startMenu();requestAnimationFrame(frame);
 }
 </script>
