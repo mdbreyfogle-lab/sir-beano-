@@ -164,13 +164,15 @@ function drawMom(g,step,c,blow){
  for(const [x,l] of[[-5,l1],[5,l2]]){g.fillStyle='#d9dde3';g.beginPath();g.ellipse(x,-1.1-l,4.8,2.3,0,0,TAU);g.fill();
   g.fillStyle='#ffffff';g.beginPath();g.ellipse(x,-1.8-l,4.4,2.1,0,0,TAU);g.fill();g.fillStyle='#ffb3c9';g.fillRect(x-1.2,-3.2-l,2.4,.8);}
  g.fillStyle='#c9a45a';g.beginPath();g.moveTo(-11,sh-16);g.quadraticCurveTo(-16,sh+2,-12,sh+7);g.lineTo(12,sh+7);g.quadraticCurveTo(16,sh+2,11,sh-16);g.closePath();g.fill();
+ /* bare midriff under the cropped tee */
+ g.fillStyle='#f6d5c0';g.fillRect(-10.5,hip-6,21,6);g.fillStyle='#eec3ab';g.fillRect(3,hip-6,7.5,6);
  /* light denim shorts */
  g.fillStyle='#a9c8ea';g.beginPath();g.roundRect(-11.5,hip-l1*.4,11.2,sl,[0,0,1.5,1.5]);g.roundRect(.3,hip-l2*.4,11.2,sl,[0,0,1.5,1.5]);g.rect(-11.5,hip-1,23,4);g.fill();
  g.fillStyle='#c6dcf3';g.fillRect(-11.5,hip+sl-2-l1*.4,11.2,1.6);g.fillRect(.3,hip+sl-2-l2*.4,11.2,1.6);
  g.strokeStyle='#86a9d3';g.lineWidth=.7;g.beginPath();g.moveTo(0,hip-1);g.lineTo(0,hip+3.5);g.moveTo(-9,hip+.8);g.quadraticCurveTo(-6,hip+3,-3.5,hip+.8);g.moveTo(9,hip+.8);g.quadraticCurveTo(6,hip+3,3.5,hip+.8);g.stroke();
  /* light pink t-shirt */
- g.fillStyle='#f9c6d8';g.beginPath();g.moveTo(-11,sh);g.lineTo(11,sh);g.lineTo(11.8,hip+1);g.lineTo(-11.8,hip+1);g.closePath();g.fill();
- g.fillStyle='#f0b2c8';g.beginPath();g.moveTo(3,sh+3);g.lineTo(11,sh);g.lineTo(11.8,hip+1);g.lineTo(3,hip+1);g.closePath();g.fill();
+ g.fillStyle='#f9c6d8';g.beginPath();g.moveTo(-11,sh);g.lineTo(11,sh);g.lineTo(11.8,hip-4);g.lineTo(-11.8,hip-4);g.closePath();g.fill();
+ g.fillStyle='#f0b2c8';g.beginPath();g.moveTo(3,sh+3);g.lineTo(11,sh);g.lineTo(11.8,hip-4);g.lineTo(3,hip-4);g.closePath();g.fill();
  g.fillStyle='#f6d5c0';g.beginPath();g.arc(0,sh,4.2,0,Math.PI);g.fill();
  g.strokeStyle='#e79bb6';g.lineWidth=1;g.beginPath();g.arc(0,sh,4.2,0,Math.PI);g.stroke();
  /* bare arms with short sleeves, hands clasped in front */
