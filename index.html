@@ -72,6 +72,9 @@ body.tv header,body.tv .notes,body.tv .icon{display:none}
 body.tv .wrap{max-width:none;padding:0}body.tv .stage{height:100vh;border-radius:0;box-shadow:none}
 body.tv .panel{width:min(900px,100%)}body.tv .pick{padding:18px}body.tv .pick:focus{border-color:var(--gold);background:#1f3a2b;transform:scale(1.04)}
 body.tv .btn:focus{transform:scale(1.06)}
+/* Short screens, such as the TV's 960x540 layout: tighten the menus so they fit without scrolling. */
+@media(max-height:720px){.herocv{width:230px}.panel h2{font-size:40px;margin-bottom:4px}.panel p{font-size:15px;line-height:1.4;max-width:66ch;margin-bottom:10px}
+ .stats{margin-bottom:10px;gap:4px 24px}.stats b{font-size:20px}.opts{margin-top:8px}.opt{min-height:40px;padding:6px 16px}.key{margin-top:8px;font-size:13px}.ver{margin-top:4px}.ov{padding:10px 16px}}
 @media(max-width:600px){.stage{height:72vh;border-radius:10px}header p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.pick:hover{transform:none}}
 </style>
@@ -106,7 +109,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.9';
+const GAME_VERSION='1.10';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -661,7 +664,9 @@ function heroTick(dt){const c=panel.querySelector('#herocv');if(!c)return;
   else{g.font='700 8px "Alegreya Sans",sans-serif';g.lineWidth=2.2;g.strokeStyle='rgba(8,16,12,.8)';g.strokeText(f.s,f.x,f.y);g.fillStyle=f.col;g.fillText(f.s,f.x,f.y);}}
  g.globalAlpha=1;}
 const blurAll=()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();};
-function show(html){panel.innerHTML=html;ov.hidden=false;const b=panel.querySelector('button');if(b)b.focus({preventScroll:true});}
+function show(html){panel.innerHTML=html;ov.hidden=false;ov.scrollTop=0;const b=panel.querySelector('button');if(b)b.focus({preventScroll:true});}
+/* Keep a focused menu button on screen when the menu is taller than the screen (scrolls only the overlay, never the page). */
+function keepInView(el){const r=el.getBoundingClientRect(),o=ov.getBoundingClientRect();if(r.bottom>o.bottom-8)ov.scrollTop+=r.bottom-o.bottom+16;else if(r.top<o.top+8)ov.scrollTop-=o.top-r.top+16;}
 function begin(){initAudio();newGame();state='play';ov.hidden=true;blurAll();}
 function startMenu(){state='menu';HP.mode='play';const best=+store.get('sb-best')||0;
  show(`${heroPlay}<h2>Sir Beano</h2><p>Night falls on the backyard and the pests come creeping. Sir Beano, bravest bichon of the household, and Lady Goose the maltese, small but fearless, must hold the lawn for ten minutes until breakfast. Their weapons fire on their own; you choose where they stand and what they learn. They share one health bar, so keep Lady Goose out of trouble too. And watch for the anger mark: Lady Goose is a puppy, and puppies have tantrums.</p>${best?`<div class="stats"><span><b>${fmt(best)}</b>longest watch</span></div>`:''}<button class="btn" id="go">Defend the yard</button>${optHtml()}<div class="key">${TV?'Arrows or stick to move · OK or A to choose · OK, Start or Back to pause':'WASD or arrows to move · drag on touch screens · controllers work too · P or Esc to pause'}</div><div class="ver">Version ${GAME_VERSION}${APP?(location.protocol==='file:'?' · offline copy':' · online'):''}</div>`);
@@ -721,7 +726,7 @@ const up=e=>{if(joy&&e.pointerId===joy.id)joy=null;};cv.addEventListener('pointe
 
 /* ---------- controllers and TV remote ---------- */
 const padV={x:0,y:0},stickV={x:0,y:0};let prevB={},prevDir=0;
-function navMenu(d){const bs=[...panel.querySelectorAll('button')];if(!bs.length)return;let i=bs.indexOf(document.activeElement);i=i<0?0:(i+d+bs.length)%bs.length;bs[i].focus({preventScroll:true});}
+function navMenu(d){const bs=[...panel.querySelectorAll('button')];if(!bs.length)return;let i=bs.indexOf(document.activeElement);i=i<0?0:(i+d+bs.length)%bs.length;bs[i].focus({preventScroll:true});keepInView(bs[i]);}
 function pressA(){if(ov.hidden)return;const a=panel.contains(document.activeElement)&&document.activeElement.tagName==='BUTTON'?document.activeElement:panel.querySelector('button');if(a)a.click();}
 function tvButton(n){
  if(n==='a')pressA();
