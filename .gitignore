@@ -1,0 +1,12 @@
+# Signing key: never publish it. Keep a private backup; app updates must be signed with it.
+*.p12
+*.jks
+# Build output
+*.apk
+*.zip
+tv-app/build/
+tv-app/assets/
+tv-app/src/com/sirbeano/tv/Config.java
+*.idsig
+# Keepsake images stay local
+beano-goose-pixel*.png
