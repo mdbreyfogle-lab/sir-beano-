@@ -28,11 +28,11 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
   Sprites are drawn in code. The pause-screen portrait (`SPLASH`) is an embedded base64 PNG.
 - Main pieces: `TYPES` (enemies), `UP` (weapons and passives), `P` (player and Goose state), `G` (run state),
   `newGame()`, `update(dt)`, `draw()`. Menus go through `show(html)`, `startMenu()`, `pause()`, `levelUp()` and `end()`.
-- Game states: `menu`, `play`, `level`, `pause`, `quit` (the leave-run confirmation) and `over`.
+- Game states: `splash` (the opening dedication), `menu`, `codex` (the Bestiary), `play`, `level`, `pause`, `quit` (the leave-run confirmation) and `over`. `AUTO` is true during Spectate, when the computer plays and nothing is saved or unlocked.
 - Input must keep working with keyboard, touch, gamepad and the TV remote D-pad. The app bridge calls
   `tvButton`, `tvStick`, `tvBack`, `tvPause` and `sbIdle`: keep those names and what they return.
 - Saves go through `store`, which uses the app's `window.SirBeanoApp` when present and `localStorage` otherwise.
-  Keys: `sb-best`, `sb-music`, `sb-sfx`.
+  Keys: `sb-best`, `sb-music`, `sb-sfx`, and `sb-codex` (the Bestiary unlocks and counts, JSON `{id: count}`).
 - Characters drawn from the owner's family: Beano, Lady Goose and "Mommy" (the owner's wife, who comes in at low
   health for "Mommy's kisses"). Keep them affectionate and kind.
 
