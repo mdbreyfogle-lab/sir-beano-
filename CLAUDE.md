@@ -29,11 +29,11 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
   Sprites are drawn in code. The pause-screen portrait (`SPLASH`) is an embedded base64 PNG.
 - Main pieces: `TYPES` (enemies), `UP` (weapons and passives), `P` (player and Goose state), `G` (run state),
   `newGame()`, `update(dt)`, `draw()`. Menus go through `show(html)`, `startMenu()`, `pause()`, `levelUp()` and `end()`.
-- Game states: `splash` (the opening dedication), `menu`, `codex` (the Bestiary), `notes` (the Changelog, `changelog()`), `play`, `level`, `pause`, `quit` (the leave-run confirmation) and `over`. `AUTO` is true during Spectate, when the computer plays and nothing is saved or unlocked.
+- Game states: `splash` (the opening dedication), `menu`, `codex` (the Bestiary), `notes` (the Changelog, `changelog()`), `dress` (Dress up, `dressUp()`), `play`, `level`, `pause`, `quit` (the leave-run confirmation) and `over`. `AUTO` is true during Spectate, when the computer plays and nothing is saved or unlocked.
 - Input must keep working with keyboard, touch, gamepad and the TV remote D-pad. The app bridge calls
   `tvButton`, `tvStick`, `tvBack`, `tvPause` and `sbIdle`: keep those names and what they return.
 - Saves go through `store`, which uses the app's `window.SirBeanoApp` when present and `localStorage` otherwise.
-  Keys: `sb-best`, `sb-music`, `sb-sfx`, `sb-hd` (`'1'` = HD-2D graphics; Classic is the default), `sb-hdq` (the HD-2D quality step, 0–2), and `sb-codex` (the Bestiary unlocks and counts, JSON `{id: count}`).
+  Keys: `sb-best`, `sb-music`, `sb-sfx`, `sb-hd` (`'1'` = HD-2D graphics; Classic is the default), `sb-hdq` (the HD-2D quality step, 0–2), `sb-look` (outfits, JSON `{beano:{head,headC,…},lucy:{…},mom:{…}}`), and `sb-codex` (the Bestiary unlocks and counts, JSON `{id: count}`).
   `sb-codex` also keeps tallies that aren't entries: `x:tantrum`, `x:calm` and `x:momcalm`.
 - Graphics: `draw()` is the Classic renderer. With `opt.hd` it hands off to `drawHD()` (the `HD` object): a tilted
   pixel-art view with sprites baked once in `hdBuild()`, moonlight shadows and a quarter-resolution light map.
@@ -43,6 +43,10 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
   screen before drawing effects and the HUD at full resolution. `hdWatch()` steps the quality down when frames run
   slow and only drops back to Classic for the session after the lowest step. The pause screen shows frames a second.
   Every `TYPES` entry is baked automatically; a new pickup or prop must be added to `hdBuild()` and `drawHD()` by hand.
+- Outfits: `WARD` lists each character's slots (head, body or top/bottom/shoes, accessory) and options, `PAL` the colours,
+  `LOOK` the current choice. `drawBeano`, `drawLucy` and `drawMom` take the look as a last argument (default `LOOK.*`) and
+  share `hat()`, `glasses()`, `bowtie()`, `medal()` and `pearls()`. After a change, `lookApply()` saves and redraws the cached
+  sprites (`SPR.beano/lucy/mom/hero`) and the HD-2D bakes (`hdPups()`). On Dress up, left/right change a row (`wdNav`).
 - Lady Goose's tantrums: patience `P.pat` drains in `gooseTick`; `gooseWarn` → `gooseFight` (types in `TANTRUMS`) →
   `gooseEnd` (the roar), or `gooseCalm` when Beano stands still beside her or Mommy arrives. Tantrums are never lethal.
 - Characters drawn from the owner's family: Beano, Lady Goose and "Mommy" (the owner's wife, who comes in at low
