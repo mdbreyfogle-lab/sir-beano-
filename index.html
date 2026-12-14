@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sir Beano</title>
-<meta name="claude:search" content="Sir Beano is a top-down survival bullet-hell game in the style of Vampire Survivors. You steer a fluffy bichon knight and his little maltese companion Lady Goose around a backyard at night while tennis balls, squeaky toys and barks fire on their own, collect kibble and bone treats, and pick upgrades each level until breakfast at ten minutes, while Lady Goose now and then throws a puppy tantrum and pounces on Beano. Enemies are fleas, squirrels, alley cats, rogue sprinklers, vacuum cleaners and a giant bathtub boss, drawn as canvas sprites on a night lawn.">
+<meta name="claude:search" content="Sir Beano is a top-down survival bullet-hell game in the style of Vampire Survivors. You steer a fluffy bichon knight and his little maltese companion Lady Goose around a backyard at night while tennis balls, squeaky toys and barks fire on their own, collect kibble and bone treats, and pick upgrades each level until breakfast at ten minutes, while Lady Goose's patience runs down and she throws puppy tantrums: pounces, zoomies, sit-ins, ball theft and yapping fits. Enemies are fleas, squirrels, alley cats, rogue sprinklers, vacuum cleaners and a giant bathtub boss, drawn as canvas sprites on a night lawn.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -108,7 +108,7 @@ body.tv .btn:focus{transform:scale(1.06)}
 <section class="notes">
   <div><h3>Yard pests</h3><ul class="beasts" id="beasts"></ul></div>
   <div><h3>Spoils of the yard</h3><ul class="beasts">
-    <li><img alt="" id="lucyimg"><span><b>Lady Goose</b> sticks to Sir Beano's side. They share one health bar and every upgrade, and she throws every other tennis ball. Pests can bite either of them, so mind her too. She's still a puppy: now and then she gets frustrated and pounces on Beano, nipping him and slowing him down until she calms down. Getting hit makes her grumpier sooner; belly rubs make her calmer.</span></li>
+    <li><img alt="" id="lucyimg"><span><b>Lady Goose</b> sticks to Sir Beano's side. They share one health bar and every upgrade, and she throws every other tennis ball. Pests can bite either of them, so mind her too. She's still a puppy, and her face in the corner shows her patience. It runs low when she's hungry, when Beano runs her ragged and when she gets bitten. When she grumbles, stand still beside her to calm her down. If not, she throws a tantrum: she pounces on Beano, gets the zoomies (catch her!), plants her feet, steals the tennis ball or has a yapping fit. Pests that touch her mid-tantrum get bowled over, and every tantrum ends with a puppy roar. Treats, belly rubs and Mommy all help.</span></li>
     <li><img alt="" id="momimg"><span><b>Mommy's kisses.</b> When the pair gets low on health, Mommy rushes in, shoos the pests away and kisses them better, restoring nearly half their health. She even calms a tantrum. She can come back after a little while.</span></li>
     <li><img alt="" id="gemimg"><span><b>Kibble and bone treats</b> drop from every pest chased off. Fill the bar to level up and choose one of three gifts.</span></li>
     <li><img alt="" id="heartimg"><span><b>Bacon</b> turns up now and then and restores 25 health.</span></li>
@@ -126,7 +126,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.19';
+const GAME_VERSION='1.20';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -281,6 +281,9 @@ const UP={
  reach:{max:5,name:'Keen nose',icon:ic('#c9b28a','<ellipse cx="22" cy="23" rx="11" ry="8" fill="%"/><ellipse cx="17" cy="23" rx="2.5" ry="3" fill="#16291f"/><ellipse cx="27" cy="23" rx="2.5" ry="3" fill="#16291f"/>'),d:()=>'+35% treat pickup range.'},
  might:{max:5,name:'Good boy',icon:ic('#ffd36b','<path d="M22 8 L26 18 L37 18 L28 25 L31 36 L22 29 L13 36 L16 25 L7 18 L18 18Z" fill="%"/>'),d:()=>'+12% damage for every weapon.'},
  haste:{max:5,name:'Wagging tail',icon:ic('#fbf3e2','<path d="M12 32 q4 -16 20 -20" stroke="%" stroke-width="6" stroke-linecap="round" fill="none"/>'),d:()=>'Weapons recover 8% faster.'},
+ chew:{max:3,name:'Chew toy',icon:ic('#ff9f5a','<path d="M11 31 L33 13" stroke="%" stroke-width="7" stroke-linecap="round"/><circle cx="10" cy="32" r="5" fill="%"/><circle cx="34" cy="12" r="5" fill="%"/><path d="M16 24 l4 5 M21 20 l4 5 M26 16 l4 5" stroke="#16291f" stroke-width="1.6"/>'),d:()=>"Lady Goose's tantrums end 18% sooner."},
+ train:{max:3,name:'Puppy training',icon:ic('#9fd3ff','<path d="M6 18 L22 11 L38 18 L22 25Z" fill="%"/><path d="M13 21 v7 q9 5 18 0 v-7" fill="%"/><path d="M35 18 v9" stroke="%" stroke-width="2"/><circle cx="35" cy="29" r="2.4" fill="%"/>'),d:()=>'Her grumbling warning lasts longer, and she calms down faster.'},
+ terror:{max:3,name:'Little terror',icon:ic('#ff7eb6','<path d="M25 6 L13 24 h8 l-3 14 L31 18 h-8z" fill="%"/>'),d:l=>l?'Her tantrums sting pests even harder.':'Her tantrums hurt pests: the ones she bowls over, her yaps and her roar.'},
  mend:{max:5,name:'Belly rubs',icon:ic('#7fd98a','<path d="M14 30 q-4 -10 4 -12 v-6 a2 2 0 0 1 4 0 v6 a2 2 0 0 1 4 0 v1 a2 2 0 0 1 4 0 v2 a2 2 0 0 1 4 0 v5 q0 8 -8 8z" fill="%"/>'),d:()=>'Regain 0.5 health each second. Lady Goose throws fewer tantrums.'}
 };
 
@@ -289,9 +292,9 @@ const ICON={};for(const k in UP){const im=new Image();im.src='data:image/svg+xml
 /* ---------- state ---------- */
 let AUTO=false,autoT=0;const AI={x:0,y:0};let G,P,state='menu',keys=new Set(),joy=null,last=performance.now();
 function newGame(){
- P={x:0,y:0,r:12,hp:100,max:100,spd:150,face:1,inv:0,step:0,lx:-24,ly:6,lr:8,lstep:0,lface:1,lmood:'ok',lmT:0,lbite:0,lnext:rnd(25,45),lsince:0};
+ P={x:0,y:0,r:12,hp:100,max:100,spd:150,face:1,inv:0,step:0,lx:-24,ly:6,lr:8,lstep:0,lface:1,lmood:'ok',lmT:0,lbite:0,lsince:0,pat:rnd(75,100),ltype:'pounce',calm:0,lfed:0,lrun:0,lsad:0,lback:false,lzx:0,lzy:0,lzw:0,lyap:0};
  G={t:0,lvl:1,xp:0,next:5,pend:0,kills:0,throwI:0,lv:{bolt:1},pas:{},cd:{bolt:0,aura:0,nova:2,zap:1},orbA:0,might:1,haste:1,magnet:70,regen:0,spawnAcc:0,nextBoss:180,nextSwarm:75,
-  E:[],B:[],EB:[],gems:[],fx:[],txt:[],rings:[],zaps:[],shake:0,bossOn:null,mom:null,momReady:20,hearts:[]};
+  E:[],B:[],EB:[],gems:[],fx:[],txt:[],rings:[],roars:[],zaps:[],shake:0,bossOn:null,mom:null,momReady:20,hearts:[]};
 }
 newGame();
 
@@ -341,6 +344,10 @@ const SFX={
  kiss:t=>{noise(B(),t,{ff:3500,ft:'highpass',d:.04,v:.05});voice(B(),t+.02,{type:'sine',f:700,f2:1500,d:.09,v:.07});},
  momIn:t=>{[523,659,784,1047,1319].forEach((f,i)=>voice(B(),t+i*.09,{type:'triangle',f,d:.4,v:.07}));voice(B(),t+.5,{type:'sine',f:1568,d:.6,v:.04,vib:5,vd:8});},
  nip:t=>{SFX.yip(t);SFX.yelp(t+.07);},
+ tantrum:t=>[[740,0],[622,.09],[523,.18],[440,.27]].forEach(([f,o])=>voice(B(),t+o,{type:'square',f,d:.11,v:.05,ff:2200})),
+ roar:t=>{voice(B(),t,{type:'sawtooth',f:520,f2:300,d:.32,v:.1,ff:1500,vib:30,vd:40});noise(B(),t,{ff:900,d:.25,v:.06,q:1.5});},
+ sorry:t=>{voice(B(),t,{type:'sine',f:900,f2:620,d:.3,v:.07,vib:7,vd:12});voice(B(),t+.32,{type:'sine',f:820,f2:560,d:.38,v:.06,vib:7,vd:12});},
+ calm:t=>[659,784,988].forEach((f,i)=>voice(B(),t+i*.08,{type:'triangle',f,d:.3,v:.06})),
  win:t=>{[[523,0],[659,.15],[784,.3],[1047,.45],[784,.7],[1047,.85]].forEach(([f,o],i)=>voice(B(),t+o,{type:'square',f,d:i>4?.6:.18,v:.07,ff:3000,vib:i>4?6:0,vd:8}));SFX.bark(t+1.5);},
  lose:t=>{[[294,0,.35],[277,.4,.35],[262,.8,.35],[247,1.2,1]].forEach(([f,o,d])=>voice(B(),t+o,{type:'sawtooth',f,f2:f*.97,d,v:.1,ff:900,vib:5,vd:6}));}
 };
@@ -430,7 +437,7 @@ function kill(e){
  for(let i=0;i<(e.type==='boss'?40:6);i++)G.fx.push({x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),l:rnd(.3,.6),c:col});
  if(e.type==='boss'){G.bossOn=null;G.shake=.5;play('bossDown');}
 }
-function hurt(d){if(P.inv>0)return;P.hp-=d;if(P.lmood==='ok'&&P.lsince>15&&P.lnext>5)P.lnext=Math.max(5,P.lnext-1.5);P.inv=.45;G.shake=.18;play('hurt');if(P.hp<=0){P.hp=0;end(false);}}
+function hurt(d){if(P.inv>0)return;P.hp-=d;if(P.lmood==='ok'&&P.lsince>15&&P.pat>12)P.pat=Math.max(12,P.pat-3);P.inv=.45;G.shake=.18;play('hurt');if(P.hp<=0){P.hp=0;end(false);}}
 function gainXp(v){G.xp+=v;while(G.xp>=G.next){G.xp-=G.next;G.lvl++;G.next=Math.floor(5+G.lvl*6+G.lvl**1.6);G.pend++;}if(G.pend&&state==='play')levelUp();}
 
 /* ---------- Mommy's kisses ---------- */
@@ -442,13 +449,91 @@ function momUpdate(dt){
  if(M.ph==='in'){const dx=tx-M.x,dy=ty-M.y,d=Math.hypot(dx,dy);if(d<10){M.ph='kiss';M.t=0;}else{const st=Math.min(d,430*dt);M.x+=dx/d*st;M.y+=dy/d*st;M.step+=dt*16;}P.inv=Math.max(P.inv,.1);}
  else if(M.ph==='kiss'){const k=Math.min(1,dt*10);M.x+=(tx-M.x)*k;M.y+=(ty-M.y)*k;M.c=Math.min(1,M.c+dt*4);
   P.hp=Math.min(P.max,P.hp+M.heal*dt/1.8);P.inv=Math.max(P.inv,.15);
-  if(P.lmood!=='ok'){P.lmood='ok';P.lsince=0;P.lnext=rnd(25,55)*(1+.15*(G.pas.mend||0));}
+  if(P.lmood!=='ok')gooseCalm('mom');P.pat=100;P.lfed=0;
   if((M.hT-=dt)<=0){M.hT=.1;G.hearts.push({x:rnd(P.x-18,P.x+30),y:P.y-rnd(8,30),vy:-rnd(30,60),l:rnd(.8,1.3),o:rnd(0,6),s:rnd(.7,1.25)});}
   if((M.mw-=dt)<=0){M.mw=.45;G.txt.push({x:M.x+rnd(-6,6),y:M.y-70,v:'mwah!',l:.7,c:'#ff9fcb'});play('kiss');}
   if(M.t>1.8){M.ph='out';M.t=0;M.ang=rnd(0,TAU);G.txt.push({x:M.x,y:M.y-84,v:'Love you, babies!',l:1.6,c:'#ff9fcb'});}}
  else{M.c=Math.max(0,M.c-dt*4);M.x+=Math.cos(M.ang)*380*dt;M.y+=Math.sin(M.ang)*380*dt;M.step+=dt*16;if(M.t>1.6){G.mom=null;G.momReady=G.t+75;return;}}
  if(M.ph!=='out'||M.t<.4){const R=120;near(M.x,M.y-20,R,e=>{if(e.type==='boss')return;const dx=e.x-M.x,dy=e.y-M.y,d=Math.hypot(dx,dy)||1;if(d<R){e.kx+=dx/d*900*dt;e.ky+=dy/d*900*dt;}});G.EB=G.EB.filter(b=>Math.hypot(b.x-M.x,b.y-M.y)>R);}
 }
+
+/* ---------- Lady Goose's patience and tantrums ----------
+   Her patience (P.pat, 0 to 100) drains over time: faster when she is hungry (no treat for a while), when Beano has been
+   running flat out for a long time, and a little with every bite. When it runs out she grumbles (the warning): Beano can
+   stand still beside her to calm her. If not, she throws one of five tantrums. While a tantrum lasts, pests that touch
+   her get bowled over instead of biting, and it ends with a puppy roar that pushes pests back. Never lethal. */
+const TANTRUMS={
+ pounce:{say:'GRRR!',t:[1.4,2],hud:'Lady Goose is pouncing on Beano!',name:'Pounce'},
+ zoomies:{say:'ZOOMIES!',t:[7,7],hud:'Puppy zoomies! Catch Lady Goose!',name:'Zoomies'},
+ sitin:{say:'NO!',t:[3.5,4.5],hud:'Lady Goose has planted her feet. Stand still beside her.',name:'Sit-in'},
+ thief:{say:'MINE!',t:[4,5],hud:'Lady Goose stole the tennis ball!',name:'Ball thief'},
+ yap:{say:'YAP YAP!',t:[3.2,4],hud:'Yapping fit! Every pest can hear her.',name:'Yapping fit'}};
+function pickTantrum(){const p=[['pounce',3],['thief',2],['sitin',2],['zoomies',G.t>45?2:0],['yap',G.t>90?2:0]];let s=0;for(const q of p)s+=q[1];let r=Math.random()*s;for(const [k,w] of p)if((r-=w)<0)return k;return 'pounce';}
+function gooseWarn(force){P.lmood='warn';P.lmT=2.2+.8*(G.pas.train||0);P.calm=0;P.ltype=force||pickTantrum();play('grumble');}
+function gooseDash(){const a=rnd(0,TAU),d=rnd(150,220);P.lzx=P.x+Math.cos(a)*d;P.lzy=P.y+Math.sin(a)*d;P.lzw=0;}
+function gooseFight(){const T=TANTRUMS[P.ltype];P.lmood='fight';P.lmT=rnd(T.t[0],T.t[1])*(1-.18*(G.pas.chew||0));P.lbite=.25;P.calm=0;P.lyap=.2;
+ G.txt.push({x:P.lx,y:P.ly-26,v:T.say,l:1,c:'#ff9fcb'});play('growl');play('tantrum');cxNote('x:tantrum');if(P.ltype==='zoomies')gooseDash();}
+function gooseHearts(n){for(let i=0;i<n;i++)G.hearts.push({x:P.lx+rnd(-10,10),y:P.ly-rnd(10,24),vy:-rnd(30,55),l:rnd(.7,1.1),o:rnd(0,6),s:rnd(.6,1)});}
+function gooseCalm(by){const was=P.lmood;P.lmood='ok';P.calm=0;P.lsince=0;P.lsad=0;P.pat=by==='mom'?100:70;P.lback=true;
+ if(by==='mom'){if(was!=='ok')cxNote('x:momcalm');return;}
+ cxNote('x:calm');G.txt.push({x:P.lx,y:P.ly-28,v:'good girl!',l:1.3,c:'#ff9fcb'});play('calm');gooseHearts(5);}
+function gooseEnd(how){
+ const l=G.pas.terror||0,R=110+15*l;G.roars.push({x:P.lx,y:P.ly,r:0,R,l:.45,v:'ROAR!'});G.shake=Math.max(G.shake,.12);play('roar');
+ near(P.lx,P.ly,R+30,e=>{const dx=e.x-P.lx,dy=e.y-P.ly,d=Math.hypot(dx,dy)||1;if(d<R+e.r){if(e.type==='boss'){if(l)hit(e,12*l);return;}e.kx+=dx/d*520;e.ky+=dy/d*520;if(l)hit(e,12*l);}});
+ G.EB=G.EB.filter(b=>Math.hypot(b.x-P.lx,b.y-P.ly)>R*.8);
+ if(P.ltype==='thief'){const n=10,bl=G.lv.bolt||1;for(let i=0;i<n;i++){const a=i/n*TAU;G.B.push({x:P.lx,y:P.ly-4,vx:Math.cos(a)*440,vy:Math.sin(a)*440,dmg:7+3*bl,pierce:2,l:1.1,hit:new Set()});}play('throw');}
+ P.lmood='ok';P.lsince=0;P.pat=rnd(75,95);P.calm=0;P.lsad=2.4;P.lback=true;
+ G.txt.push({x:P.lx,y:P.ly-30,v:how==='caught'?'caught you!':how==='calm'?'…okay':'sorry, Beano…',l:1.4,c:'#ff9fcb'});setTimeout(()=>play('sorry'),350);}
+function gooseFed(v){P.lfed=0;if(P.lmood==='ok')P.pat=Math.min(100,P.pat+(v==='bacon'?25:v>=10?5:1.5));else if(P.lmood==='warn')P.calm+=v==='bacon'?2:.5;}
+const gooseHungry=()=>P.lfed>22,goosePuffed=()=>P.lrun>8;
+function gooseTick(dt,m){
+ P.lsince+=dt;P.lfed+=dt;P.lsad=Math.max(0,P.lsad-dt);P.lrun=m>.9?P.lrun+dt:Math.max(0,P.lrun-dt*3);
+ const dL=Math.hypot(P.lx-P.x,P.ly-P.y),still=m<.15&&dL<48;
+ if(P.lmood==='ok'){P.pat-=dt*2.3/(1+.15*(G.pas.mend||0))*(gooseHungry()?1.5:1)*(goosePuffed()?1.5:1);if(P.pat<=0){P.pat=0;gooseWarn();}}
+ else if(P.lmood==='warn'){
+  if(still)P.calm+=dt*(1+.4*(G.pas.train||0));else P.calm=Math.max(0,P.calm-dt*.5);
+  if(P.calm>=1.2)gooseCalm('beano');else if((P.lmT-=dt)<=0)gooseFight();}
+ else{P.lmT-=dt;const t=P.ltype;
+  if(t==='pounce'){P.lbite-=dt;if(P.lbite<=0){P.lbite=.5;P.hp=Math.max(1,P.hp-3);G.txt.push({x:P.x+rnd(-8,8),y:P.y-30,v:'yelp!',l:.6,c:'#cfe9ff'});play('nip');}}
+  else if(t==='zoomies'&&dL<30){gooseEnd('caught');return;}
+  else if(t==='sitin'){if(dL>80){P.x=P.lx+(P.x-P.lx)/dL*80;P.y=P.ly+(P.y-P.ly)/dL*80;}if(still)P.calm+=dt*(1+.4*(G.pas.train||0));else P.calm=Math.max(0,P.calm-dt*.5);if(P.calm>=1.2){gooseEnd('calm');return;}}
+  else if(t==='yap'&&(P.lyap-=dt)<=0){P.lyap=.45;const R=72,l=G.pas.terror||0;G.roars.push({x:P.lx,y:P.ly,r:0,R,l:.3,v:'yap!'});play('yip');
+   near(P.lx,P.ly,R+30,e=>{if(e.type==='boss')return;const dx=e.x-P.lx,dy=e.y-P.ly,d=Math.hypot(dx,dy)||1;if(d<R+e.r){e.kx+=dx/d*300;e.ky+=dy/d*300;if(l)hit(e,4*l);}});}
+  if(P.lmT<=0){gooseEnd('time');return;}}
+ // where she is
+ if(P.lmood==='fight'&&P.ltype==='pounce'){P.lx=P.x+Math.cos(G.t*15)*9;P.ly=P.y+Math.sin(G.t*15)*6;P.lstep+=dt*30;return;}
+ if(P.lmood==='fight'&&P.ltype==='zoomies'){
+  if(P.lzw>0){P.lzw-=dt;if(P.lzw<=0)gooseDash();P.lstep+=dt*4;}
+  else{const dx=P.lzx-P.lx,dy=P.lzy-P.ly,d=Math.hypot(dx,dy);if(d<8)P.lzw=.55;else{const st=Math.min(d,235*dt);P.lx+=dx/d*st;P.ly+=dy/d*st;P.lface=Math.sign(dx)||P.lface;P.lstep+=dt*34;}}
+  return;}
+ if(P.lmood==='fight'&&P.ltype==='thief'){const a=G.t*3.2,tx=P.x+Math.cos(a)*30,ty=P.y+6+Math.sin(a)*16;P.lface=-Math.sign(Math.sin(a))||1;P.lx+=(tx-P.lx)*Math.min(1,dt*10);P.ly+=(ty-P.ly)*Math.min(1,dt*10);P.lstep+=dt*26;return;}
+ if(P.lmood==='warn'||(P.lmood==='fight'&&P.ltype==='sitin'))return;
+ const tx=P.x-P.face*24,ty=P.y+7,fx=tx-P.lx,fy=ty-P.ly;
+ if(P.lback){const d=Math.hypot(fx,fy);if(d<6)P.lback=false;else{const st=Math.min(d,Math.max(320,P.spd*1.8)*dt);P.lx+=fx/d*st;P.ly+=fy/d*st;P.lface=Math.sign(fx)||P.lface;P.lstep+=dt*30;return;}}
+ const k=Math.min(1,dt*9);P.lx+=fx*k;P.ly+=fy*k;
+ const ox=P.lx-P.x,oy=P.ly-P.y,od=Math.hypot(ox,oy);if(od>34){P.lx=P.x+ox/od*34;P.ly=P.y+oy/od*34;}
+ if(Math.abs(fx)>1.5)P.lface=Math.sign(fx);else P.lface=P.face;if(m||Math.hypot(fx,fy)>1)P.lstep+=dt*18;}
+/* Her face beside the health bar: happy, fine, grumpy, furious, sorry, hungry. */
+function gooseFace(g,x,y,r,f){g.save();g.translate(x,y);
+ g.fillStyle='#e4dccd';g.beginPath();g.ellipse(-r*.82,r*.2,r*.36,r*.68,.3,0,TAU);g.fill();g.beginPath();g.ellipse(r*.82,r*.2,r*.36,r*.68,-.3,0,TAU);g.fill();
+ g.fillStyle='#fdfbf6';g.beginPath();g.arc(0,0,r*.78,0,TAU);g.fill();
+ g.fillStyle='#ff7eb6';g.beginPath();g.moveTo(r*.3,-r*.66);g.lineTo(r*.78,-r*1);g.lineTo(r*.74,-r*.4);g.closePath();g.moveTo(r*.3,-r*.66);g.lineTo(-r*.08,-r*1);g.lineTo(-r*.06,-r*.38);g.closePath();g.fill();
+ const ink='#1b1b22';g.fillStyle=ink;g.strokeStyle=ink;g.lineWidth=Math.max(1.2,r*.12);g.lineCap='round';
+ const ex=r*.32,ey=-r*.08;
+ if(f==='happy'){for(const s of[-1,1]){g.beginPath();g.arc(s*ex,ey+r*.06,r*.12,Math.PI,0);g.stroke();}}
+ else{const er=f==='angry'?r*.15:r*.11;for(const s of[-1,1]){g.beginPath();g.arc(s*ex,ey,er,0,TAU);g.fill();}}
+ if(f==='grumpy'||f==='angry'){for(const s of[-1,1]){g.beginPath();g.moveTo(s*ex*1.7,ey-r*.3);g.lineTo(s*ex*.4,ey-r*.16);g.stroke();}}
+ if(f==='sad'){for(const s of[-1,1]){g.beginPath();g.moveTo(s*ex*1.6,ey-r*.18);g.lineTo(s*ex*.5,ey-r*.3);g.stroke();}g.fillStyle='#8fd0ff';g.beginPath();g.ellipse(ex+r*.04,ey+r*.24,r*.07,r*.12,0,0,TAU);g.fill();g.fillStyle=ink;}
+ g.beginPath();g.ellipse(0,r*.16,r*.13,r*.09,0,0,TAU);g.fill();
+ const my=r*.36;g.beginPath();
+ if(f==='happy'){g.fillStyle='#c2456b';g.arc(0,my-r*.04,r*.2,0,Math.PI);g.fill();g.fillStyle='#ff9fcb';g.beginPath();g.ellipse(0,my+r*.1,r*.09,r*.07,0,0,TAU);g.fill();}
+ else if(f==='angry'){g.fillStyle='#5a1f2c';g.ellipse(0,my+r*.04,r*.2,r*.13,0,0,TAU);g.fill();g.fillStyle='#fff';g.fillRect(-r*.14,my-r*.08,r*.08,r*.08);g.fillRect(r*.06,my-r*.08,r*.08,r*.08);}
+ else if(f==='sad'){g.arc(0,my+r*.14,r*.14,Math.PI*1.15,Math.PI*1.85);g.stroke();}
+ else if(f==='hungry'){g.ellipse(0,my+r*.02,r*.07,r*.09,0,0,TAU);g.fill();}
+ else if(f==='grumpy'){g.moveTo(-r*.14,my+r*.04);g.lineTo(r*.14,my+r*.04);g.stroke();}
+ else{g.moveTo(-r*.16,my);g.quadraticCurveTo(-r*.08,my+r*.1,0,my);g.quadraticCurveTo(r*.08,my+r*.1,r*.16,my);g.stroke();}
+ g.restore();}
+function gooseMood(){if(P.lmood==='fight')return 'angry';if(P.lmood==='warn')return 'grumpy';if(P.lsad>0)return 'sad';if(gooseHungry()&&P.pat<70)return 'hungry';return P.pat>60?'happy':P.pat>30?'fine':'grumpy';}
 
 /* ---------- update ---------- */
 /* Spectate: the computer steers. Each frame it tries 16 directions, looks a little way ahead along each, and scores how
@@ -464,14 +549,16 @@ function autoSteer(dt){
  const danger=(qx,qy,t)=>{let s=0;for(const e of near){const R=e.type==='boss'?150:e.type==='vacuum'?95:75,dx=qx-e.x,dy=qy-e.y,d2=dx*dx+dy*dy;if(d2<R*R){const k=1-Math.sqrt(d2)/R;s+=k*k*(e.type==='boss'?6:Math.max(.7,e.T.dmg/6));}}
   for(const b of bul){const bx=b.x+b.vx*t,by=b.y+b.vy*t,dx=qx-bx,dy=qy-by,d2=dx*dx+dy*dy;if(d2<1600){const k=1-Math.sqrt(d2)/40;s+=k*k*5;}}return s;};
  const pm=Math.hypot(AI.x,AI.y)||1;let best=null,bs=-1e9;
+ const calmMe=P.lmood==='warn'||(P.lmood==='fight'&&P.ltype==='sitin'),chase=P.lmood==='fight'&&P.ltype==='zoomies',cd0=Math.hypot(P.lx-P.x,P.ly-P.y)||1,cgx=(P.lx-P.x)/cd0,cgy=(P.ly-P.y)/cd0;
  for(const [dx,dy] of ADIRS){let sc=0;
   for(const L of[35,80,140]){const t=L/P.spd,w=L===35?1.4:L===80?1:.6;sc-=w*danger(P.x+dx*L,P.y+dy*L,t);}
   sc-=.35*danger(P.x-P.face*24+dx*60,P.y+7+dy*60,.4);
   sc+=(gem?(gem.heart?1.6:.8):0)*(dx*gx+dy*gy)+.25*(dx*AI.x+dy*AI.y)/pm;
   if(!dx&&!dy)sc-=.15;
+  if(calmMe&&!dx&&!dy)sc+=1.8;if(chase)sc+=2.4*(dx*cgx+dy*cgy);
   if(sc>bs){bs=sc;best=[dx,dy];}}
  const k=Math.min(1,dt*10);AI.x+=(best[0]-AI.x)*k;AI.y+=(best[1]-AI.y)*k;}
-const AUTOPREF=['bolt','orbit','might','aura','vigor','haste','nova','zap','mend','swift','reach'];
+const AUTOPREF=['bolt','orbit','might','aura','vigor','haste','nova','zap','mend','swift','train','reach','chew','terror'];
 function autoChoose(){const bs=[...panel.querySelectorAll('.pick')];if(!bs.length)return;
  bs.sort((a,b)=>{const i=AUTOPREF.indexOf(a.dataset.k),j=AUTOPREF.indexOf(b.dataset.k);return (i<0?99:i)-(j<0?99:j)+rnd(-2.5,2.5);});bs[0].click();}
 function watch(){initAudio();newGame();AUTO=true;AI.x=AI.y=0;state='play';ov.hidden=true;blurAll();}
@@ -483,24 +570,14 @@ function update(dt){
  if(padV.x||padV.y){mx=padV.x;my=padV.y;}
  if(AUTO){autoSteer(dt);mx=AI.x;my=AI.y;}
  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m;}
- const sm=P.lmood==='fight'?.45:1;P.x+=mx*P.spd*sm*dt;P.y+=my*P.spd*sm*dt;if(mx)P.face=Math.sign(mx);if(m)P.step+=dt*14;
+ const sm=P.lmood==='fight'&&P.ltype==='pounce'?.45:1;P.x+=mx*P.spd*sm*dt;P.y+=my*P.spd*sm*dt;if(mx)P.face=Math.sign(mx);if(m)P.step+=dt*14;
  P.hp=Math.min(P.max,P.hp+G.regen*dt);
- // Lady Goose's puppy tantrums
- P.lnext-=dt;P.lsince+=dt;
- if(P.lmood==='ok'&&P.lnext<=0){P.lmood='warn';P.lmT=1.1;play('grumble');}
- else if(P.lmood==='warn'&&(P.lmT-=dt)<=0){P.lmood='fight';P.lmT=rnd(1.4,2);P.lbite=.25;G.txt.push({x:P.lx,y:P.ly-26,v:'GRRR!',l:.9,c:'#ff9fcb'});play('growl');}
- else if(P.lmood==='fight'){P.lmT-=dt;P.lbite-=dt;
-  if(P.lbite<=0){P.lbite=.5;P.hp=Math.max(1,P.hp-3);G.txt.push({x:P.x+rnd(-8,8),y:P.y-30,v:'yelp!',l:.6,c:'#cfe9ff'});play('nip');}
-  if(P.lmT<=0){P.lmood='ok';P.lsince=0;P.lnext=rnd(25,55)*(1+.15*(G.pas.mend||0));P.lx=P.x-P.face*24;P.ly=P.y+7;}}
- if(P.lmood==='fight'){P.lx=P.x+Math.cos(G.t*15)*9;P.ly=P.y+Math.sin(G.t*15)*6;P.lstep+=dt*30;}
- else {const tx=P.x-P.face*24,ty=P.y+7,fx=tx-P.lx,fy=ty-P.ly,k=P.lmood==='warn'?0:Math.min(1,dt*9);P.lx+=fx*k;P.ly+=fy*k;
-  const ox=P.lx-P.x,oy=P.ly-P.y,od=Math.hypot(ox,oy);if(od>34){P.lx=P.x+ox/od*34;P.ly=P.y+oy/od*34;}
-  if(Math.abs(fx)>1.5)P.lface=Math.sign(fx);else P.lface=P.face;if(m||Math.hypot(fx,fy)>1)P.lstep+=dt*18;}
+ gooseTick(dt,m);
 
  const rate=Math.min(16,1.3+G.t/22);G.spawnAcc+=dt*rate;
  while(G.spawnAcc>=1){G.spawnAcc--;if(G.E.length<460)spawn(pickType());}
  if(G.t>=G.nextSwarm){G.nextSwarm+=75;const n=28+Math.floor(G.t/30),t=G.t>200?'squirrel':'flea';for(let i=0;i<n;i++)spawn(t,i/n*TAU,Math.hypot(W,H)/2+20);}
- if(G.t>=G.nextBoss){G.nextBoss+=180;G.bossOn=spawn('boss');play('bossIn');}
+ if(G.t>=G.nextBoss){G.nextBoss+=180;G.bossOn=spawn('boss');play('bossIn');if(P.lmood==='ok'&&!G.mom){gooseWarn('zoomies');G.txt.push({x:P.lx,y:P.ly-30,v:'BATH?! NO!',l:1.4,c:'#ff9fcb'});}}
 
  buildGrid();
  momUpdate(dt);
@@ -511,13 +588,17 @@ function update(dt){
   if(d>far&&e.type!=='boss'){const a=Math.atan2(my||rnd(-1,1),mx||rnd(-1,1))+rnd(-.8,.8);e.x=P.x+Math.cos(a)*far*.6;e.y=P.y+Math.sin(a)*far*.6;continue;}
   let sp=e.spd;
   if(e.type==='sprinkler'&&d<230)sp=d<180?-e.spd*.6:0;
+  if(P.lmood==='fight'&&P.ltype==='yap'&&e.type!=='boss')sp*=1.3;
   let vx=dx/d*sp,vy=dy/d*sp;
   if(e.type==='squirrel'){e.ph+=dt*6;vx+=Math.cos(e.ph)*40;vy+=Math.sin(e.ph)*40;}
   else if(e.type==='mosquito'){e.ph+=dt*9;const z=Math.sin(e.ph)*95;vx+=-dy/d*z;vy+=dx/d*z;}
   else if(e.type==='raccoon'){e.ph-=dt;if(e.ph<0)e.ph=rnd(2.5,4);if(e.ph<.6){vx*=2.4;vy*=2.4;}}
   near(e.x,e.y,e.r+20,o=>{if(o===e)return;const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy),min=e.r+o.r;if(od>0&&od<min){const push=(min-od)/od*28;vx+=ox*push;vy+=oy*push;}});
   e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;e.kx*=Math.pow(.02,dt);e.ky*=Math.pow(.02,dt);e.flash=Math.max(0,e.flash-dt);
-  if(d<e.r+P.r||Math.hypot(e.x-P.lx,e.y-P.ly)<e.r+P.lr)hurt(e.T.dmg);
+  const gd=Math.hypot(e.x-P.lx,e.y-P.ly);
+  if(P.lmood==='fight'&&e.type!=='boss'&&gd<e.r+P.lr+4){if(!(e.furT>G.t)){e.furT=G.t+.35;e.kx+=(e.x-P.lx)/(gd||1)*420;e.ky+=(e.y-P.ly)/(gd||1)*420;if(G.pas.terror)hit(e,8*G.pas.terror);}if(d<e.r+P.r)hurt(e.T.dmg);}
+  else if(d<e.r+P.r||gd<e.r+P.lr)hurt(e.T.dmg);
+  if(e.dead)continue;
   if(e.type==='sprinkler'||e.type==='boss'||e.type==='skunk'){e.shot-=dt;if(e.shot<=0){
    if(e.type==='skunk'){e.shot=rnd(2.4,3.4);if(d<480){play('stink',.2);G.EB.push({x:e.x-(dx/d)*10,y:e.y,vx:0,vy:0,r:17,l:5,k:'stink'});}}else
    if(e.type==='sprinkler'&&d<520){e.shot=rnd(2.2,3);const a=Math.atan2(dy,dx);play('squirt',.08);G.EB.push({x:e.x,y:e.y-10,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:6,l:5,k:'drop'});}
@@ -526,7 +607,7 @@ function update(dt){
  }
 
  const L=G.lv,hs=G.haste;
- if(L.bolt&&(G.cd.bolt-=dt)<=0){
+ if(L.bolt&&!(P.lmood==='fight'&&P.ltype==='thief')&&(G.cd.bolt-=dt)<=0){
   const l=L.bolt;G.cd.bolt=(1-.09*l)*hs;let best=null,bd=1e9;
   near(P.x,P.y,420,e=>{const d=(e.x-P.x)**2+(e.y-P.y)**2;if(d<bd){bd=d;best=e;}});
   if(best){const lu=G.throwI++%2&&P.lmood!=='fight',ox=lu?P.lx:P.x,oy=lu?P.ly-4:P.y,n=1+(l>>1),a0=Math.atan2(best.y-oy,best.x-ox);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.16;G.B.push({x:ox,y:oy,vx:Math.cos(a)*440,vy:Math.sin(a)*440,dmg:7+3*l,pierce:l>=4?3:1,l:1.2,hit:new Set()});}play('throw',.05);}
@@ -545,20 +626,21 @@ function update(dt){
   near(b.x,b.y,30,e=>{if(b.pierce>0&&!b.hit.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+6){b.hit.add(e);b.pierce--;hit(e,b.dmg,b.vx*.25,b.vy*.25);}});
   if(b.pierce<=0)b.l=0;}
  G.B=G.B.filter(b=>b.l>0);
- for(const b of G.EB){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;if(Math.hypot(b.x-P.x,b.y-P.y)<b.r+P.r-3||Math.hypot(b.x-P.lx,b.y-P.ly)<b.r+P.lr-2){b.l=0;hurt(b.k==='stink'?6:10);}}
+ for(const b of G.EB){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;const gb=Math.hypot(b.x-P.lx,b.y-P.ly)<b.r+P.lr-2;if(gb&&P.lmood==='fight')b.l=0;else if(Math.hypot(b.x-P.x,b.y-P.y)<b.r+P.r-3||gb){b.l=0;hurt(b.k==='stink'?6:10);}}
  G.EB=G.EB.filter(b=>b.l>0);
  G.E=G.E.filter(e=>!e.dead);
 
  for(const g of G.gems){const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;
   if(d<G.magnet)g.mag=true;
   if(g.mag){const s=Math.max(260,520-d);g.x+=dx/d*s*dt;g.y+=dy/d*s*dt;}
-  if(d<P.r+8||Math.hypot(P.lx-g.x,P.ly-g.y)<P.lr+8){g.got=true;cxNote(g.heart?'t:bacon':g.v>=10?'t:goldbone':g.v>=2?'t:treat':'t:kibble');if(g.heart){P.hp=Math.min(P.max,P.hp+25);play('bacon');}else{gainXp(g.v);play(g.v>=2?'treat':'kibble',.035);}}}
+  if(d<P.r+8||Math.hypot(P.lx-g.x,P.ly-g.y)<P.lr+8){g.got=true;cxNote(g.heart?'t:bacon':g.v>=10?'t:goldbone':g.v>=2?'t:treat':'t:kibble');if(g.heart){P.hp=Math.min(P.max,P.hp+25);play('bacon');gooseFed('bacon');}else{if(g.v>=2)gooseFed(g.v);gainXp(g.v);play(g.v>=2?'treat':'kibble',.035);}}}
  G.gems=G.gems.filter(g=>!g.got);
  if(G.gems.length>400){const old=G.gems.splice(0,100);let v=0;for(const g of old)if(!g.heart)v+=g.v;G.gems.push({x:P.x+rnd(-200,200),y:P.y+rnd(-200,200),v});}
 
  for(const f of G.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.l-=dt;}G.fx=G.fx.filter(f=>f.l>0);
  for(const t of G.txt){t.y-=30*dt;t.l-=dt;}G.txt=G.txt.filter(t=>t.l>0);
  for(const r of G.rings){r.l-=dt;r.r=r.R*(1-r.l/.45);}G.rings=G.rings.filter(r=>r.l>0);
+ for(const r of G.roars){r.t=(r.t||r.l);r.l-=dt;r.r=r.R*(1-r.l/r.t);}G.roars=G.roars.filter(r=>r.l>0);
  for(const z of G.zaps)z.l-=dt;G.zaps=G.zaps.filter(z=>z.l>0);
  if(G.t>=600)end(true);
 }
@@ -600,7 +682,7 @@ function draw(){
  const drawB=()=>{cx.save();cx.translate(P.x,P.y);if(blink)cx.globalAlpha=.5;cx.fillStyle='#00000055';cx.beginPath();cx.ellipse(0,15,15,4,0,0,TAU);cx.fill();cx.scale(P.face,1);drawBeano(cx,P.step,Math.sin(P.step*.5)*1.2,Math.sin(G.t*6)*2);cx.restore();};
  const jit=P.lmood==='warn'?rnd(-1.6,1.6):0;
  const drawL=()=>{cx.save();cx.translate(P.lx+jit,P.ly);if(blink)cx.globalAlpha=.5;cx.fillStyle='#00000055';cx.beginPath();cx.ellipse(0,9.5,10,3,0,0,TAU);cx.fill();cx.scale(P.lface,1);drawLucy(cx,P.lstep,Math.sin(P.lstep*.5)*1);cx.restore();};
- if(P.lmood==='fight'){drawB();drawL();
+ if(P.lmood==='fight'&&P.ltype==='pounce'){drawB();drawL();
   for(let k=0;k<9;k++){const a=k/9*TAU+G.t*6,rr=14+Math.sin(G.t*20+k*2)*3;cx.fillStyle=k%2?'#e6e0d4':'#d2cab9';cx.beginPath();cx.arc(P.x+Math.cos(a)*rr,P.y-2+Math.sin(a)*rr*.7,11,0,TAU);cx.fill();}
   cx.fillStyle='#fdfbf6';cx.beginPath();cx.arc(P.x+Math.cos(G.t*13)*16,P.y+Math.sin(G.t*13)*9,5,0,TAU);cx.fill();
   cx.strokeStyle='#ff7eb6';cx.lineWidth=3;cx.beginPath();const bx=P.x+Math.cos(-G.t*11)*14,by=P.y-4+Math.sin(-G.t*11)*8;cx.moveTo(bx-4,by-3);cx.lineTo(bx+4,by+3);cx.moveTo(bx+4,by-3);cx.lineTo(bx-4,by+3);cx.stroke();
@@ -608,6 +690,10 @@ function draw(){
  else if(P.ly+2<P.y){drawL();drawB();}else{drawB();drawL();}
  if(G.mom&&G.mom.y>P.y)drawM();
  for(const h of G.hearts){cx.globalAlpha=Math.min(1,h.l*2);drawHeart(cx,h.x,h.y,6*h.s);}cx.globalAlpha=1;
+ if(P.lmood==='fight'&&P.ltype!=='pounce'){const a=.35+.2*Math.sin(G.t*14);cx.strokeStyle=`rgba(255,126,182,${a})`;cx.lineWidth=2;cx.beginPath();cx.arc(P.lx,P.ly+2,P.lr+7,0,TAU);cx.stroke();
+  if(P.ltype==='thief'){cx.save();cx.translate(P.lx+P.lface*9,P.ly-1);cx.rotate(G.t*3);cx.drawImage(SPR.ball,-4.5,-4.5,9,9);cx.restore();}
+  if(P.ltype==='sitin'||P.ltype==='zoomies'){cx.fillStyle='#ff9fcb';cx.font='800 15px "Grenze Gotisch",serif';cx.textAlign='center';cx.fillText(P.ltype==='sitin'?'NO!':'!',P.lx,P.ly-22+Math.sin(G.t*12)*2);}}
+ if((P.lmood==='warn'||(P.lmood==='fight'&&P.ltype==='sitin'))&&P.calm>0){cx.strokeStyle='#ffd1e6';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.arc(P.lx,P.ly+1,P.lr+11,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,P.calm/1.2));cx.stroke();}
  if(P.lmood==='warn'){const vx=P.lx+jit+8,vy=P.ly-26;cx.strokeStyle='#ff4d4d';cx.lineWidth=2.5;cx.lineCap='round';cx.beginPath();for(const [sx2,sy2] of[[-1,-1],[1,-1],[1,1],[-1,1]]){cx.moveTo(vx+sx2*2,vy+sy2*6);cx.quadraticCurveTo(vx+sx2*2,vy+sy2*2,vx+sx2*6,vy+sy2*2);}cx.stroke();}
  if(G.lv.orbit){const n=G.lv.orbit+1,R=58+G.lv.orbit*5;for(let k=0;k<n;k++){const a=G.orbA+k/n*TAU,x=P.x+Math.cos(a)*R,y=P.y+Math.sin(a)*R;cx.save();cx.translate(x,y);cx.rotate(a*2);cx.drawImage(SPR.toy,-11,-7,22,14);cx.restore();}}
  for(const b of G.B){cx.strokeStyle='#d7f53b44';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(b.x-b.vx*.04,b.y-b.vy*.04);cx.stroke();cx.save();cx.translate(b.x,b.y);cx.rotate(G.t*14);cx.drawImage(SPR.ball,-6,-6,12,12);cx.restore();}
@@ -617,12 +703,15 @@ function draw(){
   else{const a=Math.atan2(b.vy,b.vx);cx.save();cx.translate(b.x,b.y);cx.rotate(a);cx.fillStyle='#6cc4ff';cx.beginPath();cx.moveTo(-b.r*1.8,0);cx.quadraticCurveTo(0,-b.r*1.1,b.r,0);cx.quadraticCurveTo(0,b.r*1.1,-b.r*1.8,0);cx.fill();cx.fillStyle='#e0f4ff';cx.beginPath();cx.arc(1,-2,1.6,0,TAU);cx.fill();cx.restore();}}
  for(const r of G.rings){const a=r.l/.45;cx.strokeStyle=`rgba(255,211,107,${a})`;cx.lineWidth=10*a+2;cx.beginPath();cx.arc(r.x,r.y,r.r,0,TAU);cx.stroke();cx.strokeStyle=`rgba(255,211,107,${a*.5})`;cx.lineWidth=3;cx.beginPath();cx.arc(r.x,r.y,r.r*.7,0,TAU);cx.stroke();
   cx.globalAlpha=a;cx.font='800 26px "Grenze Gotisch",serif';cx.textAlign='center';cx.fillStyle='#ffd36b';cx.fillText('WOOF!',P.x,P.y-34-(1-a)*14);cx.font='800 17px "Grenze Gotisch",serif';cx.fillStyle='#ff9fcb';cx.fillText('yip!',P.lx,P.ly-26-(1-a)*12);cx.globalAlpha=1;}
+ for(const r of G.roars){const a=r.l/r.t;cx.strokeStyle=`rgba(255,126,182,${a})`;cx.lineWidth=7*a+2;cx.beginPath();cx.arc(r.x,r.y,r.r,0,TAU);cx.stroke();
+  cx.globalAlpha=a;cx.font=`800 ${r.v==='ROAR!'?20:14}px "Grenze Gotisch",serif`;cx.textAlign='center';cx.fillStyle='#ff9fcb';cx.fillText(r.v,r.x,r.y-24-(1-a)*12);cx.globalAlpha=1;}
  for(const z of G.zaps){const f=z.l/.35;if(f>.35){const y=z.y-180*(f-.35)/.65;cx.save();cx.translate(z.x,y);cx.rotate(z.rot+G.t*8);cx.drawImage(SPR.bonebig,-15,-8,30,16);cx.restore();}
   else{cx.fillStyle=`rgba(251,243,226,${f*1.6})`;cx.beginPath();cx.arc(z.x,z.y,22*(1-f),0,TAU);cx.fill();cx.save();cx.translate(z.x,z.y);cx.rotate(z.rot);cx.globalAlpha=Math.min(1,f*2.5);cx.drawImage(SPR.bonebig,-15,-8,30,16);cx.restore();cx.globalAlpha=1;}}
  for(const f of G.fx){cx.globalAlpha=Math.min(1,f.l*3);cx.fillStyle=f.c;cx.fillRect(f.x-2,f.y-2,4,4);}cx.globalAlpha=1;
  cx.font='700 13px "Alegreya Sans",sans-serif';cx.textAlign='center';
  for(const t of G.txt){cx.globalAlpha=Math.min(1,t.l*3);cx.fillStyle='#0e1a15';cx.fillText(t.v,t.x+1,t.y+1);cx.fillStyle=t.c||'#fff';cx.fillText(t.v,t.x,t.y);}cx.globalAlpha=1;
  cx.fillStyle='#0e1a15';cx.fillRect(P.x-16,P.y+21,32,5);cx.fillStyle='#ff6a5c';cx.fillRect(P.x-15,P.y+22,30*P.hp/P.max,3);
+ if(P.lmood==='ok'&&P.pat<50){cx.fillStyle='#0e1a15';cx.fillRect(P.x-16,P.y+26,32,4);cx.fillStyle=P.pat<25?'#ff4d7d':'#ff9fcb';cx.fillRect(P.x-15,P.y+27,30*P.pat/100,2);}
  cx.restore();
  const dk=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.hypot(W,H)*.6);const dawn=clamp((G.t-540)/60,0,1);
  dk.addColorStop(0,'rgba(5,12,9,0)');dk.addColorStop(1,`rgba(5,12,9,${.7-dawn*.55})`);cx.fillStyle=dk;cx.fillRect(0,0,W,H);
@@ -640,6 +729,15 @@ function legend(){
  cx.textAlign='left';cx.textBaseline='top';cx.font='700 14px "Alegreya Sans",sans-serif';
  wk.forEach((k,i)=>{const y=wy+i*rowH;icon(k,x0,y+2,iw);cx.fillStyle='#f3f0e6';cx.fillText(UP[k].name,x0+iw+8,y);pips(x0+iw+11,y+23,G.lv[k],UP[k].max,3,9);});
 }
+function patienceHud(){
+ const x=14,y=64,fr=13,bx=x+2*fr+6,bw=118,mood=gooseMood(),wob=P.lmood==='fight'?Math.sin(G.t*30)*1.5:P.lmood==='warn'?rnd(-1,1):0;
+ cx.fillStyle='rgba(14,26,21,.6)';cx.beginPath();cx.roundRect(x-6,y-4,bx+bw-x+14,2*fr+8,10);cx.fill();
+ gooseFace(cx,x+fr+wob,y+fr+1,fr,mood);
+ const v=P.lmood==='ok'?P.pat/100:P.lmood==='warn'?Math.min(1,P.calm/1.2):1;
+ cx.fillStyle='#0e1a15';cx.fillRect(bx,y+13,bw,8);cx.fillStyle=P.lmood==='fight'?'#ff4d7d':P.lmood==='warn'?'#ffd1e6':v<.25?'#ff4d7d':'#ff9fcb';cx.fillRect(bx+1,y+14,(bw-2)*(P.lmood==='fight'?.5+.5*Math.sin(G.t*12):v),6);
+ cx.textAlign='left';cx.textBaseline='top';cx.font='700 12px "Alegreya Sans",sans-serif';cx.fillStyle='#ffd1e6';
+ const tag=P.lmood==='fight'?'tantrum!':P.lmood==='warn'?'calming…':P.lsad>0?'sorry, Beano':[gooseHungry()&&'hungry',goosePuffed()&&'puffed out'].filter(Boolean).join(' · ')||'patience';
+ cx.fillText(tag,bx,y-1);cx.textBaseline='alphabetic';}
 function hud(){
  cx.fillStyle='#0e1a15cc';cx.fillRect(0,0,W,10);cx.fillStyle='#ffd36b';cx.fillRect(0,0,W*G.xp/G.next,10);
  cx.textBaseline='top';cx.font='800 30px "Grenze Gotisch",serif';cx.textAlign='center';cx.fillStyle='#f3f0e6';
@@ -649,7 +747,8 @@ function hud(){
  cx.font='15px "Alegreya Sans",sans-serif';cx.fillStyle='#a9bfae';cx.fillText(`${G.kills} pests chased off`,14,42);
  legend();cx.textBaseline='bottom';
  if(G.bossOn&&!G.bossOn.dead){const b=G.bossOn,w=Math.min(420,W-40);cx.fillStyle='#0e1a15cc';cx.fillRect(W/2-w/2,H-30,w,14);cx.fillStyle='#cfe9ff';cx.fillRect(W/2-w/2+2,H-28,(w-4)*b.hp/b.max,10);cx.textAlign='center';cx.fillStyle='#f3f0e6';cx.fillText('Bath Time',W/2,H-34);}
- if(P.lmood!=='ok'){cx.textAlign='center';cx.textBaseline='top';cx.font='700 16px "Alegreya Sans",sans-serif';cx.fillStyle='#ff9fcb';cx.fillText(P.lmood==='warn'?'Lady Goose is getting grumpy…':'Lady Goose is throwing a tantrum!',W/2,70);}
+ patienceHud();
+ if(P.lmood!=='ok'){cx.textAlign='center';cx.textBaseline='top';cx.font='700 16px "Alegreya Sans",sans-serif';cx.fillStyle='#ff9fcb';cx.fillText(P.lmood==='warn'?'Lady Goose is getting grumpy… stand still beside her':TANTRUMS[P.ltype].hud,W/2,70);}
  if(G.mom){cx.textAlign='center';cx.textBaseline='top';cx.font='800 28px "Grenze Gotisch",serif';cx.fillStyle='#ff9fcb';cx.fillText("Mommy's kisses!",W/2,P.lmood!=='ok'?92:70);}
  if(AUTO){cx.textAlign='center';cx.textBaseline='bottom';cx.font='700 15px "Alegreya Sans",sans-serif';cx.fillStyle='#ffd36b';cx.fillText(`Spectating · the computer is playing · ${TV?'OK':'P or Esc'} to pause · nothing is saved`,W/2,G.bossOn&&!G.bossOn.dead?H-36:H-12);}
  cx.textBaseline='alphabetic';
@@ -894,10 +993,13 @@ const CXLIST=[
   reach:'A nose that sniffs out kibble and treats from farther away and pulls them in.',
   might:"Being told he's a good boy makes every weapon hit harder. It works every single time.",
   haste:'A happy, wagging tail gets every weapon ready again sooner.',
-  mend:'Belly rubs slowly heal the pair, and a well-rubbed puppy throws fewer tantrums.'}).map(([k,lore])=>{const u=UP[k];return {id:'u:'+k,name:u.name,kind:u.w?'Weapon':'Passive gift',img:()=>u.icon,lore,
+  mend:'Belly rubs slowly heal the pair, and a well-rubbed puppy throws fewer tantrums.',
+  chew:'A knotted rope toy to work out her frustrations on. Something to chomp makes every tantrum blow over sooner.',
+  train:'Puppy school, with treats. She grumbles a little longer before she loses it, and settles faster when Beano sits beside her.',
+  terror:'Eight pounds of pure fury. When Lady Goose throws a tantrum now, the pests feel it too.'}).map(([k,lore])=>{const u=UP[k];return {id:'u:'+k,name:u.name,kind:u.w?'Weapon':'Passive gift',img:()=>u.icon,lore,
   how:k==='bolt'?'Start a run to learn more.':'Choose it on a level-up to learn more.',stats:n=>[['Kind',u.w?'Weapon':'Passive'],['Max level',u.max],['First level',u.d(0)],['Times taken',n]]};}),
  [{id:'f:beano',name:'Sir Beano',kind:'Hero',always:1,img:()=>cxImg(SPR.beano),lore:'Bravest bichon of the household, in a knight\'s helmet and a blue cape. He fears nothing in the yard except, possibly, Bath Time.',stats:()=>[['Breed','Bichon Frisé'],['Weight','18 lb'],['Title','Knight of the Courtyard']]},
-  {id:'f:goose',name:'Lady Goose',kind:'Hero',always:1,img:()=>cxImg(SPR.lucy),lore:'A maltese puppy, small but fearless, with a pink bow. She throws every other tennis ball, and when she gets frustrated she pounces on Beano.',stats:()=>[['Breed','Maltese'],['Weight','8 lb'],['Title','Lady of the Lawn']]},
+  {id:'f:goose',name:'Lady Goose',kind:'Hero',always:1,img:()=>cxImg(SPR.lucy),lore:'A maltese puppy, small but fearless, with a pink bow. She throws every other tennis ball. Her patience runs low when she is hungry, when Beano runs her ragged, or when she gets bitten, and then she throws a tantrum: a pounce, the zoomies, a sit-in, stealing the ball or a yapping fit. Stand still beside her when she grumbles and she may settle down.',stats:()=>[['Breed','Maltese'],['Weight','8 lb'],['Tantrums thrown',CX.seen['x:tantrum']||0],['Calmed by Beano',CX.seen['x:calm']||0],['Calmed by Mommy',CX.seen['x:momcalm']||0],['Title','Lady of the Lawn']]},
   {id:'f:mom',name:'Mommy',kind:'Friend',img:()=>cxImg(SPR.mom),lore:'When the pups are low on health she rushes in, shoos the pests away and kisses them better. She can even calm a tantrum.',how:"She comes when the pups need her most.",stats:n=>[['Heals','45% of max health'],['Comes at','under 30% health'],['Back after','75 seconds'],['Visits',n]]},
   {id:'t:kibble',name:'Kibble',kind:'Treat',img:()=>cxImg(SPR.kibble),lore:'Dropped by the smallest pests. Every crunchy piece fills the level bar a little.',how:'Pick one up to learn more.',stats:n=>[['Worth','1'],['Collected',n]]},
   {id:'t:treat',name:'Bone treat',kind:'Treat',img:()=>cxImg(SPR.treat),lore:'A proper biscuit bone, left behind by bigger pests or bundled from loose kibble.',how:'Pick one up to learn more.',stats:n=>[['Worth','2 to 9'],['Collected',n]]},
@@ -964,7 +1066,7 @@ function splashTick(dt){SP.t+=dt;const t=SP.t;
  if(Math.random()<dt*1.2)SP.fx.push({x:rnd(30,140),y:50,vy:-14,life:1.6});
  SP.fx=SP.fx.filter(f=>(f.life-=dt)>0);for(const f of SP.fx){f.y+=f.vy*dt;g.globalAlpha=Math.min(1,f.life);drawHeart(g,f.x+Math.sin(f.life*4)*2,f.y,2.6);}g.globalAlpha=1;}
 function startMenu(){state='menu';AUTO=false;HP.mode='play';const best=+store.get('sb-best')||0;
- show(`${heroPlay}<h2>Sir Beano</h2><p>Night falls on the backyard and the pests come creeping. Sir Beano, bravest bichon of the household, and Lady Goose the maltese, small but fearless, must hold the lawn for ten minutes until breakfast. Their weapons fire on their own; you choose where they stand and what they learn. They share one health bar, so keep Lady Goose out of trouble too. And watch for the anger mark: Lady Goose is a puppy, and puppies have tantrums.</p>${best?`<div class="stats"><span><b>${fmt(best)}</b>longest watch</span></div>`:''}<div class="pzb"><button class="btn" id="go">Defend the yard</button><button class="btn ghost" id="watch" title="The computer plays while you watch. Nothing is saved.">Spectate</button><button class="btn ghost" id="codex">Bestiary</button></div>${optHtml()}<div class="key">${TV?'Arrows or stick to move · OK or A to choose · OK, Start or Back to pause':'WASD or arrows to move · drag on touch screens · controllers work too · P or Esc to pause'}</div><div class="ver">Version ${GAME_VERSION}${APP?(location.protocol==='file:'?' · offline copy':' · online'):''}</div>`);
+ show(`${heroPlay}<h2>Sir Beano</h2><p>Night falls on the backyard and the pests come creeping. Sir Beano, bravest bichon of the household, and Lady Goose the maltese, small but fearless, must hold the lawn for ten minutes until breakfast. Their weapons fire on their own; you choose where they stand and what they learn. They share one health bar, so keep Lady Goose out of trouble too. And watch her face in the corner: Lady Goose is a puppy, and puppies have tantrums. When she grumbles, stand still beside her to calm her down, and keep her fed with treats.</p>${best?`<div class="stats"><span><b>${fmt(best)}</b>longest watch</span></div>`:''}<div class="pzb"><button class="btn" id="go">Defend the yard</button><button class="btn ghost" id="watch" title="The computer plays while you watch. Nothing is saved.">Spectate</button><button class="btn ghost" id="codex">Bestiary</button></div>${optHtml()}<div class="key">${TV?'Arrows or stick to move · OK or A to choose · OK, Start or Back to pause':'WASD or arrows to move · drag on touch screens · controllers work too · P or Esc to pause'}</div><div class="ver">Version ${GAME_VERSION}${APP?(location.protocol==='file:'?' · offline copy':' · online'):''}</div>`);
  document.getElementById('go').onclick=begin;document.getElementById('watch').onclick=watch;document.getElementById('codex').onclick=()=>codex(0);bindOpts();}
 function options(){
  const owned=Object.keys(G.lv),pool=[];

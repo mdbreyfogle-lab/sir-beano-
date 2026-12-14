@@ -33,6 +33,9 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
   `tvButton`, `tvStick`, `tvBack`, `tvPause` and `sbIdle`: keep those names and what they return.
 - Saves go through `store`, which uses the app's `window.SirBeanoApp` when present and `localStorage` otherwise.
   Keys: `sb-best`, `sb-music`, `sb-sfx`, and `sb-codex` (the Bestiary unlocks and counts, JSON `{id: count}`).
+  `sb-codex` also keeps tallies that aren't entries: `x:tantrum`, `x:calm` and `x:momcalm`.
+- Lady Goose's tantrums: patience `P.pat` drains in `gooseTick`; `gooseWarn` → `gooseFight` (types in `TANTRUMS`) →
+  `gooseEnd` (the roar), or `gooseCalm` when Beano stands still beside her or Mommy arrives. Tantrums are never lethal.
 - Characters drawn from the owner's family: Beano, Lady Goose and "Mommy" (the owner's wife, who comes in at low
   health for "Mommy's kisses"). Keep them affectionate and kind.
 
