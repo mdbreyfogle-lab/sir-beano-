@@ -138,7 +138,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.25';
+const GAME_VERSION='1.26';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -1263,6 +1263,7 @@ const CXLIST=[
 const CXTABS=['Pests','Gifts','Treats & friends'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.26','Dec 14, 2026','Dress up colours on the TV',['On the TV remote, down now steps from an item to its colour, then on to the next item, so every colour can be reached. Left and right change whichever one is highlighted.']],
  ['1.25','Dec 14, 2026','Dress up on phones',['Dress up fits phone screens: the preview sits above the choices, so every item and colour can be tapped.','Tap the right side of a row for the next choice, or the left side to go back one.']],
  ['1.24','Dec 14, 2026','Dress up',['A Dress up button on the main menu: change Sir Beano, Lady Goose and Mommy\'s head, body and accessory, each in any colour.','Sir Beano can wear a crown, party hat, wizard hat, cap, top hat or flower, a sweater, scarf or bandana, and sunglasses, a bow tie, a medal or a necklace.','Lady Goose gets a tiara, flower crown, beret and more, a tutu, and heart-shaped glasses.','Mommy can pick a sun hat, cap, headband, flower clip or tiara, a t-shirt, tank top or sweater, shorts, a skirt or jeans, sneakers or boots, and sunglasses, a necklace or a purse.','Outfits show everywhere: in the yard, on the menu lawn, in HD-2D and in the Bestiary. Reset puts a character back in their classic look.']],
  ['1.23','Dec 14, 2026','The changelog',['A Changelog button on the main menu lists every version, newest first. Pick one to read what changed.']],
@@ -1290,7 +1291,7 @@ const WD={ch:'beano',t:0};
 function dressUp(ch,focusTab){state='dress';HP.mode='play';if(ch)WD.ch=ch;const W0=WARD[WD.ch];
  show(`<h2>Dress up</h2><div class="cxtabs">${Object.keys(WARD).map(k=>`<button class="opt wdtab" data-c="${k}" aria-pressed="${k===WD.ch}">${WARD[k].name}</button>`).join('')}</div>
  <div class="wd"><canvas id="wdcv" class="wdcv"></canvas><div class="wdrows">${W0.slots.map(([sl,lab],r)=>`<button class="cxe wdo" data-s="${sl}" data-k="o" data-r="${r}"><span class="wdl">${lab}</span><b></b></button><button class="cxe wdo" data-s="${sl}" data-k="c" data-r="${r}"><span class="wdl">Colour</span><b></b><i class="sw"></i></button>`).join('')}</div></div>
- <div class="pzb"><button class="btn" id="wddone">Done</button><button class="btn ghost" id="wdreset">Reset ${W0.name}</button></div><div class="key">${TV?'Up and down to choose a row · left and right to change it':'Tap the right side of a row for the next choice and the left side to go back, or use the arrow keys'}</div>`);
+ <div class="pzb"><button class="btn" id="wddone">Done</button><button class="btn ghost" id="wdreset">Reset ${W0.name}</button></div><div class="key">${TV?'Up and down to pick an item or its colour · left and right to change it':'Tap the right side of a row for the next choice and the left side to go back, or use the arrow keys'}</div>`);
  panel.querySelectorAll('.wdtab').forEach(b=>b.onclick=()=>dressUp(b.dataset.c,true));
  panel.querySelectorAll('.wdo').forEach(b=>b.onclick=e=>{const r=b.getBoundingClientRect();wdCycle(b,e.detail&&e.clientX<r.left+r.width*.35?-1:1);});/* tap the left side to go back a choice */
  document.getElementById('wddone').onclick=leaveSub;
@@ -1304,13 +1305,13 @@ function wdCycle(b,d){const L=LOOK[WD.ch],sl=b.dataset.s;
  if(b.dataset.k==='o'){const opts=WARD[WD.ch].slots.find(q=>q[0]===sl)[2],i=opts.findIndex(q=>q[0]===L[sl]);L[sl]=opts[(i+d+opts.length)%opts.length][0];}
  else{const i=PALK.indexOf(L[sl+'C']);L[sl+'C']=PALK[(i+d+PALK.length)%PALK.length];}
  wdLabels();play('pop',.05);}
-/* arrows on the Dress up screen: up/down move between rows, left/right change the focused row */
+/* arrows on the Dress up screen: up/down step through every item and colour button in turn, left/right change the focused one */
 function wdNav(dx,dy){const a=document.activeElement,go=el=>{if(!el)return false;el.focus({preventScroll:true});keepInView(el);return true;};
  if(!a||!panel.contains(a))return false;
- if(a.classList.contains('wdo')){if(dx){wdCycle(a,dx);return true;}const r=+a.dataset.r+dy,t=panel.querySelector(`.wdo[data-r="${r}"][data-k="${a.dataset.k}"]`);
+ if(a.classList.contains('wdo')){if(dx){wdCycle(a,dx);return true;}const all=[...panel.querySelectorAll('.wdo')],t=all[all.indexOf(a)+dy];
   if(t)return go(t);return go(dy<0?panel.querySelector(`.wdtab[data-c="${WD.ch}"]`):document.getElementById('wddone'));}
  if(a.classList.contains('wdtab')&&dy>0)return go(panel.querySelector('.wdo'));
- if((a.id==='wddone'||a.id==='wdreset')&&dy<0){const rs=panel.querySelectorAll('.wdo[data-k="o"]');return go(rs[rs.length-1]);}
+ if((a.id==='wddone'||a.id==='wdreset')&&dy<0){const rs=panel.querySelectorAll('.wdo');return go(rs[rs.length-1]);}
  return false;}
 function menuArrow(k){const dx=k==='arrowleft'?-1:k==='arrowright'?1:0,dy=k==='arrowup'?-1:k==='arrowdown'?1:0;if(state==='dress'&&wdNav(dx,dy))return;navMenu(dx+dy);}
 /* the live preview: Mommy with the pups, the chosen one in the spotlight */
