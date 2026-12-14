@@ -44,9 +44,11 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 .cxdet>img,.cxdet>svg{width:76px;height:76px;object-fit:contain;grid-row:span 3}.cxdet.locked>img,.cxdet.locked>svg{filter:brightness(0);opacity:.5}
 .cxdet h3{font:600 26px/1 'Grenze Gotisch',serif;color:var(--gold);margin:0}.cxdet h3 small{font:700 13px 'Alegreya Sans',sans-serif;color:var(--mute);margin-left:8px;letter-spacing:.04em;text-transform:uppercase}
 .panel .cxdet p{margin:0;max-width:none;font-size:15px;line-height:1.4}
-.wd{display:grid;grid-template-columns:minmax(200px,290px) 1fr;gap:14px;align-items:center;margin:0 0 10px;text-align:left}
+.wd{display:grid;grid-template-columns:minmax(160px,290px) minmax(300px,1fr);gap:14px;align-items:center;margin:0 0 10px;text-align:left}
 .wdcv{width:100%;aspect-ratio:290/230;display:block;background:radial-gradient(ellipse at 50% 88%,#2f6a3a 0,#1b3324 55%,#132519 100%);border:1px solid var(--line);border-radius:12px}
-.wdrows{display:grid;grid-template-columns:1.3fr 1fr;gap:6px}
+.wdrows{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px}
+.wdo{min-width:0}.wdo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:720px){.wd{grid-template-columns:1fr}.wdcv{max-width:300px;margin:0 auto}}
 .wdo{justify-content:space-between;min-height:40px}.wdo .wdl{color:var(--mute);font-size:13px;font-weight:700}.wdo b{margin-left:auto}.wdo .sw{width:16px;height:16px;border-radius:50%;border:1px solid #fff9;flex:none}
 .wdo.off{opacity:.45}
 .clgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:0 0 10px}
@@ -136,7 +138,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.24';
+const GAME_VERSION='1.25';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -1261,6 +1263,7 @@ const CXLIST=[
 const CXTABS=['Pests','Gifts','Treats & friends'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.25','Dec 14, 2026','Dress up on phones',['Dress up fits phone screens: the preview sits above the choices, so every item and colour can be tapped.','Tap the right side of a row for the next choice, or the left side to go back one.']],
  ['1.24','Dec 14, 2026','Dress up',['A Dress up button on the main menu: change Sir Beano, Lady Goose and Mommy\'s head, body and accessory, each in any colour.','Sir Beano can wear a crown, party hat, wizard hat, cap, top hat or flower, a sweater, scarf or bandana, and sunglasses, a bow tie, a medal or a necklace.','Lady Goose gets a tiara, flower crown, beret and more, a tutu, and heart-shaped glasses.','Mommy can pick a sun hat, cap, headband, flower clip or tiara, a t-shirt, tank top or sweater, shorts, a skirt or jeans, sneakers or boots, and sunglasses, a necklace or a purse.','Outfits show everywhere: in the yard, on the menu lawn, in HD-2D and in the Bestiary. Reset puts a character back in their classic look.']],
  ['1.23','Dec 14, 2026','The changelog',['A Changelog button on the main menu lists every version, newest first. Pick one to read what changed.']],
  ['1.22','Dec 14, 2026','Faster HD-2D',['HD-2D draws the yard at a lower resolution and stretches it to fit, so it runs much more smoothly on the TV.','If the TV still struggles, HD-2D steps down to "lighter" and then "lightest" quality before switching back to Classic, and remembers what worked.','The pause screen shows how many frames a second the game is running at.']],
@@ -1287,9 +1290,9 @@ const WD={ch:'beano',t:0};
 function dressUp(ch,focusTab){state='dress';HP.mode='play';if(ch)WD.ch=ch;const W0=WARD[WD.ch];
  show(`<h2>Dress up</h2><div class="cxtabs">${Object.keys(WARD).map(k=>`<button class="opt wdtab" data-c="${k}" aria-pressed="${k===WD.ch}">${WARD[k].name}</button>`).join('')}</div>
  <div class="wd"><canvas id="wdcv" class="wdcv"></canvas><div class="wdrows">${W0.slots.map(([sl,lab],r)=>`<button class="cxe wdo" data-s="${sl}" data-k="o" data-r="${r}"><span class="wdl">${lab}</span><b></b></button><button class="cxe wdo" data-s="${sl}" data-k="c" data-r="${r}"><span class="wdl">Colour</span><b></b><i class="sw"></i></button>`).join('')}</div></div>
- <div class="pzb"><button class="btn" id="wddone">Done</button><button class="btn ghost" id="wdreset">Reset ${W0.name}</button></div><div class="key">${TV?'Up and down to choose a row · left and right to change it':'Click a row, or use the arrow keys: up and down to choose, left and right to change'}</div>`);
+ <div class="pzb"><button class="btn" id="wddone">Done</button><button class="btn ghost" id="wdreset">Reset ${W0.name}</button></div><div class="key">${TV?'Up and down to choose a row · left and right to change it':'Tap the right side of a row for the next choice and the left side to go back, or use the arrow keys'}</div>`);
  panel.querySelectorAll('.wdtab').forEach(b=>b.onclick=()=>dressUp(b.dataset.c,true));
- panel.querySelectorAll('.wdo').forEach(b=>b.onclick=()=>wdCycle(b,1));
+ panel.querySelectorAll('.wdo').forEach(b=>b.onclick=e=>{const r=b.getBoundingClientRect();wdCycle(b,e.detail&&e.clientX<r.left+r.width*.35?-1:1);});/* tap the left side to go back a choice */
  document.getElementById('wddone').onclick=leaveSub;
  document.getElementById('wdreset').onclick=()=>{Object.assign(LOOK[WD.ch],WARD[WD.ch].def);wdLabels();};
  wdLabels();const f=focusTab?panel.querySelector(`.wdtab[data-c="${WD.ch}"]`):panel.querySelector('.wdo');if(f)f.focus({preventScroll:true});}
