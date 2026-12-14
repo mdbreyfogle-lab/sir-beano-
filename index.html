@@ -113,7 +113,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.13';
+const GAME_VERSION='1.14';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -252,7 +252,7 @@ const UP={
 const ICON={};for(const k in UP){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(UP[k].icon.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" '));ICON[k]=im;}
 
 /* ---------- state ---------- */
-let G,P,state='menu',keys=new Set(),joy=null,last=performance.now();
+let AUTO=false,autoT=0;const AI={x:0,y:0};let G,P,state='menu',keys=new Set(),joy=null,last=performance.now();
 function newGame(){
  P={x:0,y:0,r:12,hp:100,max:100,spd:150,face:1,inv:0,step:0,lx:-24,ly:6,lr:8,lstep:0,lface:1,lmood:'ok',lmT:0,lbite:0,lnext:rnd(25,45),lsince:0};
  G={t:0,lvl:1,xp:0,next:5,pend:0,kills:0,throwI:0,lv:{bolt:1},pas:{},cd:{bolt:0,aura:0,nova:2,zap:1},orbA:0,might:1,haste:1,magnet:70,regen:0,spawnAcc:0,nextBoss:180,nextSwarm:75,
@@ -403,12 +403,37 @@ function momUpdate(dt){
 }
 
 /* ---------- update ---------- */
+/* Spectate: the computer steers. Each frame it tries 16 directions, looks a little way ahead along each, and scores how
+   crowded that spot is with pests (the big ones and the boss count more), water and bubbles (where they will be), and
+   whether Lady Goose would be in the thick of it; then it adds a pull toward kibble, or toward bacon when health is low. */
+const ADIRS=[...Array(16)].map((_,i)=>[Math.cos(i/16*TAU),Math.sin(i/16*TAU)]).concat([[0,0]]);
+function autoSteer(dt){
+ const near=[];for(const e of G.E){if(e.dead)continue;const d=Math.abs(e.x-P.x)+Math.abs(e.y-P.y);if(d<420)near.push(e);}
+ const bul=G.EB.filter(b=>Math.abs(b.x-P.x)+Math.abs(b.y-P.y)<360);
+ const low=P.hp<P.max*.55;let gem=null,gd=low?800:380;
+ for(const g of G.gems){if(g.heart&&!low)continue;const d=Math.hypot(g.x-P.x,g.y-P.y)*(g.heart?.4:1);if(d<gd){gd=d;gem=g;}}
+ let gx=0,gy=0;if(gem){const dx=gem.x-P.x,dy=gem.y-P.y,d=Math.hypot(dx,dy)||1;gx=dx/d;gy=dy/d;}
+ const danger=(qx,qy,t)=>{let s=0;for(const e of near){const R=e.type==='boss'?150:e.type==='vacuum'?95:75,dx=qx-e.x,dy=qy-e.y,d2=dx*dx+dy*dy;if(d2<R*R){const k=1-Math.sqrt(d2)/R;s+=k*k*(e.type==='boss'?6:Math.max(.7,e.T.dmg/6));}}
+  for(const b of bul){const bx=b.x+b.vx*t,by=b.y+b.vy*t,dx=qx-bx,dy=qy-by,d2=dx*dx+dy*dy;if(d2<1600){const k=1-Math.sqrt(d2)/40;s+=k*k*5;}}return s;};
+ const pm=Math.hypot(AI.x,AI.y)||1;let best=null,bs=-1e9;
+ for(const [dx,dy] of ADIRS){let sc=0;
+  for(const L of[35,80,140]){const t=L/P.spd,w=L===35?1.4:L===80?1:.6;sc-=w*danger(P.x+dx*L,P.y+dy*L,t);}
+  sc-=.35*danger(P.x-P.face*24+dx*60,P.y+7+dy*60,.4);
+  sc+=(gem?(gem.heart?1.6:.8):0)*(dx*gx+dy*gy)+.25*(dx*AI.x+dy*AI.y)/pm;
+  if(!dx&&!dy)sc-=.15;
+  if(sc>bs){bs=sc;best=[dx,dy];}}
+ const k=Math.min(1,dt*10);AI.x+=(best[0]-AI.x)*k;AI.y+=(best[1]-AI.y)*k;}
+const AUTOPREF=['bolt','orbit','might','aura','vigor','haste','nova','zap','mend','swift','reach'];
+function autoChoose(){const bs=[...panel.querySelectorAll('.pick')];if(!bs.length)return;
+ bs.sort((a,b)=>{const i=AUTOPREF.indexOf(a.dataset.k),j=AUTOPREF.indexOf(b.dataset.k);return (i<0?99:i)-(j<0?99:j)+rnd(-2.5,2.5);});bs[0].click();}
+function watch(){initAudio();newGame();AUTO=true;AI.x=AI.y=0;state='play';ov.hidden=true;blurAll();}
 function update(dt){
  G.t+=dt;P.inv=Math.max(0,P.inv-dt);G.shake=Math.max(0,G.shake-dt);
  let mx=0,my=0;
  if(keys.has('a')||keys.has('arrowleft'))mx--;if(keys.has('d')||keys.has('arrowright'))mx++;if(keys.has('w')||keys.has('arrowup'))my--;if(keys.has('s')||keys.has('arrowdown'))my++;
  if(joy&&joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,m=Math.hypot(dx,dy);if(m>6){mx=dx/Math.max(m,50);my=dy/Math.max(m,50);}}
  if(padV.x||padV.y){mx=padV.x;my=padV.y;}
+ if(AUTO){autoSteer(dt);mx=AI.x;my=AI.y;}
  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m;}
  const sm=P.lmood==='fight'?.45:1;P.x+=mx*P.spd*sm*dt;P.y+=my*P.spd*sm*dt;if(mx)P.face=Math.sign(mx);if(m)P.step+=dt*14;
  P.hp=Math.min(P.max,P.hp+G.regen*dt);
@@ -569,6 +594,7 @@ function hud(){
  if(G.bossOn&&!G.bossOn.dead){const b=G.bossOn,w=Math.min(420,W-40);cx.fillStyle='#0e1a15cc';cx.fillRect(W/2-w/2,H-30,w,14);cx.fillStyle='#cfe9ff';cx.fillRect(W/2-w/2+2,H-28,(w-4)*b.hp/b.max,10);cx.textAlign='center';cx.fillStyle='#f3f0e6';cx.fillText('Bath Time',W/2,H-34);}
  if(P.lmood!=='ok'){cx.textAlign='center';cx.textBaseline='top';cx.font='700 16px "Alegreya Sans",sans-serif';cx.fillStyle='#ff9fcb';cx.fillText(P.lmood==='warn'?'Lady Goose is getting grumpy…':'Lady Goose is throwing a tantrum!',W/2,70);}
  if(G.mom){cx.textAlign='center';cx.textBaseline='top';cx.font='800 28px "Grenze Gotisch",serif';cx.fillStyle='#ff9fcb';cx.fillText("Mommy's kisses!",W/2,P.lmood!=='ok'?92:70);}
+ if(AUTO){cx.textAlign='center';cx.textBaseline='bottom';cx.font='700 15px "Alegreya Sans",sans-serif';cx.fillStyle='#ffd36b';cx.fillText(`Spectating · the computer is playing · ${TV?'OK':'P or Esc'} to pause · nothing is saved`,W/2,G.bossOn&&!G.bossOn.dead?H-36:H-12);}
  cx.textBaseline='alphabetic';
  if(joy&&joy.on){cx.strokeStyle='#f3f0e644';cx.lineWidth=2;cx.beginPath();cx.arc(joy.ox,joy.oy,50,0,TAU);cx.stroke();const dx=joy.x-joy.ox,dy=joy.y-joy.oy,m=Math.hypot(dx,dy),k=m>50?50/m:1;cx.fillStyle='#ffd36b66';cx.beginPath();cx.arc(joy.ox+dx*k,joy.oy+dy*k,20,0,TAU);cx.fill();}
 }
@@ -679,9 +705,45 @@ const HPBITS={
   const down=hpPh(u,.22,.32),up=hpPh(u,.68,.78);L.r=Math.PI*down+Math.PI*up;L.h=Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.22)/.1)))*4+Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.68)/.1)))*4;
   if(u>.32&&u<.68){L.st=bt*16;L.bob=Math.sin(bt*12)*.6;B.wav=Math.sin(bt*16)*5;B.h=Math.abs(Math.sin(bt*6))*3;B.f=-1;}
   if(u>.33&&hpOnce('b'))hpSay('belly rubs!',M.x,8,1.4,'#ff9fcb');if(u>.45&&hpOnce('h'))hpHeart(HP.LX,28);if(u>.58&&hpOnce('h2')){hpHeart(HP.BX,24);hpSay("who's my good pups?",M.x,12,1.4,'#ff9fcb');}}},
+ butterfly:{dur:()=>7.5,f(u,bt,B,L){let fx,fy;
+  if(u<.62){const p=u/.62;fx=hpL(-8,150,p)+Math.sin(bt*2.3)*14;fy=22+Math.sin(bt*3.1)*9;}
+  else if(u<.7){const p=hpPh(u,.62,.7);fx=hpL(150+Math.sin(bt*2.3)*14,B.x+11,p);fy=hpL(22,23,p)-Math.sin(Math.PI*p)*10;}
+  else if(u<.9){fx=B.x+11;fy=23;}else{const p=(u-.9)/.1;fx=B.x+11+p*60;fy=23-p*30;}
+  HP.draws.push(g=>hpFly(g,fx,fy,u>.7&&u<.9?bt*.25:bt));
+  if(u>.08&&u<.62){const tx=Math.max(16,Math.min(150,fx-14));L.x=tx;const vx=Math.cos(bt*2.3)*2.3*14+158/(.62*HP.dur);L.f=vx>=0?1:-1;L.st=bt*16;L.h=Math.abs(Math.sin(bt*8))*7;L.r=-.15*Math.abs(Math.sin(bt*8));L.z=1;
+   if(hpOnce('c'))hpSay('ooh!',L.x,24,1,'#ff9fcb');B.f=fx>B.x?1:-1;}
+  else if(u>=.62&&u<.8){const p=hpPh(u,.62,.8);L.x=hpL(Math.min(150,136),HP.LX,p);L.f=p<.95?-1:1;L.st=bt*12;}
+  if(u>.7&&u<.9){B.f=1;B.r=-.1;if(hpOnce('q')){hpSay('?',B.x+2,6,1.4);}if(u>.78&&hpOnce('q2'))hpSay('a new friend!',HP.LX,18,1.3,'#ff9fcb');}
+  if(u>.9&&hpOnce('b'))hpSay('bye bye!',B.x,10,1);}},
+ squirrel:{dur:()=>7,f(u,bt,B,L){let sx=175,sh=0,flip=-1;
+  if(u<.2)sx=hpL(185,150,hpPh(u,.05,.2));else if(u<.46){sx=150;sh=Math.abs(Math.sin(bt*5))*1.5;}else{const p=hpPh(u,.46,.62);sx=hpL(150,195,p);sh=Math.abs(Math.sin(bt*14))*5;flip=1;}
+  HP.draws.push(g=>{g.save();g.translate(sx,HP.GY-sh);g.scale(flip,1);g.drawImage(SPR.squirrel,-8,-15,16,15);g.restore();});
+  if(u>.2&&u<.46){if(hpOnce('!')){hpSay('!',B.x+6,8,.8);hpSay('!',L.x+4,16,.8);}
+   if(u>.26){const k=Math.sin(bt*12);B.h=Math.max(0,k)*4;L.h=Math.max(0,-k)*4;B.sy=1+.05*Math.max(0,k);L.x=HP.LX+10;if(hpOnce('w'))hpSay('WOOF!',B.x+10,6,1.1,'#f3f0e6');if(u>.33&&hpOnce('y'))hpSay('yip yip!',L.x+4,14,1,'#ff9fcb');if(u>.4&&hpOnce('w2'))hpSay('WOOF!',B.x+12,4,1,'#f3f0e6');}}
+  if(u>=.46&&u<.66){const p=hpPh(u,.46,.62);B.x=HP.BX+30*p;L.x=HP.LX+10+40*p;B.st=bt*16;L.st=bt*18;B.dust=L.dust=1;L.z=1;B.h=Math.abs(Math.sin(bt*12))*2;L.h=Math.abs(Math.sin(bt*14))*2.5;}
+  else if(u>=.66){const p=hpPh(u,.7,.92);B.x=hpL(HP.BX+30,HP.BX,p);L.x=hpL(HP.LX+50,HP.LX,p);B.f=L.f=p>0&&p<1?-1:1;B.st=L.st=p>0&&p<1?bt*10:0;B.sy=1.05;B.wav=Math.sin(bt*14)*5;
+   if(hpOnce('o'))hpSay('and stay out!',B.x,8,1.4);}}},
+ piggyback:{dur:()=>7.5,f(u,bt,B,L){const top=21;
+  if(u<.1){}else if(u<.2){const p=(u-.1)/.1;L.x=hpL(HP.LX,HP.BX-3,p);L.h=hpL(0,top,p)+Math.sin(Math.PI*p)*14;L.z=1;}
+  else if(u<.76){const p=(u-.2)/.56,a=p*TAU*1.5;B.x=HP.BX-28*Math.sin(a);B.f=Math.cos(a)>0?-1:1;B.st=bt*12;B.h=Math.abs(Math.sin(bt*10))*2;
+   L.x=B.x-B.f*3;L.f=B.f;L.h=top+B.h;L.z=1;L.r=Math.sin(bt*10)*.06;if(hpOnce('g'))hpSay('giddy up!',L.x,8,1.4,'#ff9fcb');if(p>.5&&hpOnce('g2'))hpSay('wheee!',L.x,8,1.1,'#ff9fcb');}
+  else if(u<.86){const p=(u-.76)/.1;L.x=hpL(HP.BX-3,HP.LX,p);L.h=hpL(top,0,p)+Math.sin(Math.PI*p)*12;L.f=-1;L.z=1;}
+  else{if(hpOnce('h')){hpHeart(B.x,22);hpHeart(L.x,28);}}}},
+ momTreats:{dur:()=>8.5,f(u,bt,B,L,M){hpMomWalk(u,bt,M,145,.14,.86);
+  for(const [i,t0,who] of[[0,.22,L],[1,.4,B],[2,.58,L]]){const t1=t0+.1;
+   if(u>t0&&u<t1){const p=(u-t0)/.1,isB=who===B,tx=who.x+(isB?19:15),ty=HP.GY-(isB?15:10.5)-12-3,x=hpL(M.x-3,tx,p),y=hpL(HP.GY-30,ty,p)-Math.sin(Math.PI*p)*16;
+    HP.draws.push(g=>{g.save();g.translate(x,y);g.rotate(bt*10);g.drawImage(SPR.treat,-4.5,-2.7,9,5.4);g.restore();});if(hpOnce('t'+i))hpSay(i===1?'catch, Beano!':'catch, Goose!',M.x-4,8,1,'#ff9fcb');}
+   const q=(u-(t1-.05))/.09;if(q>0&&q<1){who.h=Math.sin(Math.PI*q)*12;who.r=-.15*Math.sin(Math.PI*q);}
+   if(u>t1&&hpOnce('n'+i))hpSay('nom!',who.x+8,who===B?10:16,.9);}
+  if(u>.72&&hpOnce('g')){hpSay('good catches!',M.x,8,1.3,'#ff9fcb');hpHeart(B.x,22);hpHeart(L.x,26);}
+  if(u>.7&&u<.84){B.wav=Math.sin(bt*16)*5;B.h=Math.abs(Math.sin(bt*7))*3;L.h=Math.abs(Math.sin(bt*8+1))*3;}}},
  hop:{dur:()=>1.8,f(u,bt,B,L){B.h=Math.abs(Math.sin(u*Math.PI*2))*10;L.h=Math.abs(Math.sin(u*Math.PI*2+.6))*12;B.wav=Math.sin(bt*16)*5;if(hpOnce('h')){hpHeart(B.x,22);hpHeart(L.x,26);}}}
 };
-const HPPLAY=['zoomies','tug','fetch','bow','spin','roll','sneeze'],HPMOM=['momKiss','momFetch','momParade','momDance','momRubs'];
+const HPPLAY=['zoomies','tug','fetch','bow','spin','roll','sneeze','butterfly','squirrel','piggyback'],HPMOM=['momKiss','momFetch','momParade','momDance','momRubs','momTreats'];
+function hpFly(g,x,y,t){const s=Math.abs(Math.sin(t*22))*.75+.25;g.save();g.translate(x,y);
+ g.fillStyle='#ffd36b';g.beginPath();g.ellipse(-2.3*s,-1.4,2.4*s,2,-.3,0,TAU);g.ellipse(2.3*s,-1.4,2.4*s,2,.3,0,TAU);g.fill();
+ g.fillStyle='#ff9fcb';g.beginPath();g.ellipse(-1.7*s,1.3,1.6*s,1.3,.3,0,TAU);g.ellipse(1.7*s,1.3,1.6*s,1.3,-.3,0,TAU);g.fill();
+ g.fillStyle='#3a2418';g.beginPath();g.ellipse(0,0,.6,2.4,0,0,TAU);g.fill();g.strokeStyle='#3a2418';g.lineWidth=.4;g.beginPath();g.moveTo(-.3,-2.2);g.lineTo(-1.3,-3.8);g.moveTo(.3,-2.2);g.lineTo(1.3,-3.8);g.stroke();g.restore();}
 function hpMomWalk(u,bt,M,tx,a,b){a=a||.15;b=b||.85;M.on=1;if(u<a){M.x=hpL(195,tx,hpE(u/a));M.st=bt*9;}else if(u>b){M.x=hpL(tx,195,hpE((u-b)/(1-b)));M.st=bt*9;}else M.x=tx;}
 function hpMom(g,M){const k=.72;g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(M.x,HP.GY,13*k,2.2,0,0,TAU);g.fill();
  g.save();g.translate(M.x,HP.GY-M.h);g.scale(k,k);g.rotate(M.r);drawMom(g,M.st,M.c,M.blow,M.wave);g.restore();}
@@ -702,7 +764,7 @@ function heroTick(dt){const c=panel.querySelector('#herocv');if(!c)return;
  if(!c.dataset.on){c.dataset.on=1;c.addEventListener('pointerdown',hpPet);HP.fx=[];HP.last='';hpNext(HP.mode==='nap'?'nap':HP.mode==='party'?'breakfast':'idle');}
  if(HP.still)dt=0;HP.t+=dt;HP.bt+=dt;if(HP.bt>=HP.dur)hpNext();
  const M={on:0,x:195,h:0,st:0,c:0,blow:false,r:0,z:-.5},t=HP.t,B={x:HP.BX,h:0,f:1,st:0,bob:Math.sin(t*2)*.6,wav:Math.sin(t*3)*2,r:0,z:0},L={x:HP.LX,h:0,f:1,st:0,bob:Math.sin(t*2.6+1)*.5,r:0,z:1};
- HP.prop=null;HP.stars=null;HPBITS[HP.bit].f(HP.still?0:HP.bt/HP.dur,HP.bt,B,L,M);
+ HP.prop=null;HP.stars=null;HP.draws=[];HPBITS[HP.bit].f(HP.still?0:HP.bt/HP.dur,HP.bt,B,L,M);
  const g=c.getContext('2d'),s=c.width/HP.W;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(s,0,0,s,0,0);
  const gr=g.createRadialGradient(85,HP.GY,4,85,HP.GY,80);gr.addColorStop(0,'rgba(80,150,95,.35)');gr.addColorStop(1,'rgba(80,150,95,0)');g.fillStyle=gr;g.beginPath();g.ellipse(85,HP.GY,85,9,0,0,TAU);g.fill();
  if(HP.mode==='nap'){g.fillStyle='#5a3c28';g.beginPath();g.roundRect(38,HP.GY-3,90,7,2.5);g.fill();g.fillStyle='#7d5638';g.beginPath();g.roundRect(40,HP.GY-2,86,4.4,2);g.fill();g.strokeStyle='#5a3c28';g.lineWidth=.5;g.beginPath();for(let x=44;x<124;x+=3){g.moveTo(x,HP.GY-1.6);g.lineTo(x,HP.GY+2);}g.stroke();}
@@ -714,6 +776,7 @@ function heroTick(dt){const c=panel.querySelector('#herocv');if(!c)return;
  if(pr&&pr.k==='ball'){g.globalAlpha=pr.a==null?1:pr.a;g.drawImage(SPR.ball,pr.x-3.5,pr.y-3.5,7,7);g.globalAlpha=1;}
  if(pr&&pr.k==='toy'){g.save();g.translate(pr.a[0],pr.a[1]);g.rotate(Math.atan2(pr.b[1]-pr.a[1],pr.b[0]-pr.a[0]));g.drawImage(SPR.toy,0,-3.5,Math.hypot(pr.b[0]-pr.a[0],pr.b[1]-pr.a[1]),7);g.restore();}
  if(pr&&pr.k==='toyheld')g.drawImage(SPR.toy,pr.a[0]-5.5+pr.f*3,pr.a[1]-3.5,11,7);
+ for(const d of HP.draws)d(g);
  if(HP.stars){const S=HP.stars;g.globalAlpha=S.a;g.fillStyle='#ffd36b';for(let i=0;i<3;i++){const a=S.t*6+i*TAU/3;g.beginPath();g.arc(S.x+Math.cos(a)*7,S.y+Math.sin(a)*2.2,1.3,0,TAU);g.fill();}g.globalAlpha=1;}
  g.textAlign='center';g.textBaseline='middle';
  HP.fx=HP.fx.filter(f=>(f.life-=dt)>0);
@@ -727,7 +790,7 @@ const blurAll=()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blu
 function show(html){panel.innerHTML=html;ov.hidden=false;ov.scrollTop=0;const b=panel.querySelector('button');if(b)b.focus({preventScroll:true});}
 /* Keep a focused menu button on screen when the menu is taller than the screen (scrolls only the overlay, never the page). */
 function keepInView(el){const r=el.getBoundingClientRect(),o=ov.getBoundingClientRect();if(r.bottom>o.bottom-8)ov.scrollTop+=r.bottom-o.bottom+16;else if(r.top<o.top+8)ov.scrollTop-=o.top-r.top+16;}
-function begin(){initAudio();newGame();state='play';ov.hidden=true;blurAll();}
+function begin(){initAudio();newGame();AUTO=false;state='play';ov.hidden=true;blurAll();}
 /* ---------- opening splash: the studio logo and a dedication, before the main menu ---------- */
 const DOXPAL=['#b5502a','#8a3a1e','#d9774a','#1a0e08','#120804','#ffffff','#ff8fa8','#e8c56a','#c49a3e','#c43a3a'].map((h,j)=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).concat(j<5?1:j<7?4:1.3));/* accent colours (index 5 on) only win when the pixel is close to them */
 const DOX=document.createElement('canvas');DOX.width=64;DOX.height=40;
@@ -771,9 +834,9 @@ function splashTick(dt){SP.t+=dt;const t=SP.t;
  hpMom(g,M);hpPup(g,L,0);hpPup(g,B,1);
  if(Math.random()<dt*1.2)SP.fx.push({x:rnd(30,140),y:50,vy:-14,life:1.6});
  SP.fx=SP.fx.filter(f=>(f.life-=dt)>0);for(const f of SP.fx){f.y+=f.vy*dt;g.globalAlpha=Math.min(1,f.life);drawHeart(g,f.x+Math.sin(f.life*4)*2,f.y,2.6);}g.globalAlpha=1;}
-function startMenu(){state='menu';HP.mode='play';const best=+store.get('sb-best')||0;
- show(`${heroPlay}<h2>Sir Beano</h2><p>Night falls on the backyard and the pests come creeping. Sir Beano, bravest bichon of the household, and Lady Goose the maltese, small but fearless, must hold the lawn for ten minutes until breakfast. Their weapons fire on their own; you choose where they stand and what they learn. They share one health bar, so keep Lady Goose out of trouble too. And watch for the anger mark: Lady Goose is a puppy, and puppies have tantrums.</p>${best?`<div class="stats"><span><b>${fmt(best)}</b>longest watch</span></div>`:''}<button class="btn" id="go">Defend the yard</button>${optHtml()}<div class="key">${TV?'Arrows or stick to move · OK or A to choose · OK, Start or Back to pause':'WASD or arrows to move · drag on touch screens · controllers work too · P or Esc to pause'}</div><div class="ver">Version ${GAME_VERSION}${APP?(location.protocol==='file:'?' · offline copy':' · online'):''}</div>`);
- document.getElementById('go').onclick=begin;bindOpts();}
+function startMenu(){state='menu';AUTO=false;HP.mode='play';const best=+store.get('sb-best')||0;
+ show(`${heroPlay}<h2>Sir Beano</h2><p>Night falls on the backyard and the pests come creeping. Sir Beano, bravest bichon of the household, and Lady Goose the maltese, small but fearless, must hold the lawn for ten minutes until breakfast. Their weapons fire on their own; you choose where they stand and what they learn. They share one health bar, so keep Lady Goose out of trouble too. And watch for the anger mark: Lady Goose is a puppy, and puppies have tantrums.</p>${best?`<div class="stats"><span><b>${fmt(best)}</b>longest watch</span></div>`:''}<div class="pzb"><button class="btn" id="go">Defend the yard</button><button class="btn ghost" id="watch" title="The computer plays while you watch. Nothing is saved.">Spectate</button></div>${optHtml()}<div class="key">${TV?'Arrows or stick to move · OK or A to choose · OK, Start or Back to pause':'WASD or arrows to move · drag on touch screens · controllers work too · P or Esc to pause'}</div><div class="ver">Version ${GAME_VERSION}${APP?(location.protocol==='file:'?' · offline copy':' · online'):''}</div>`);
+ document.getElementById('go').onclick=begin;document.getElementById('watch').onclick=watch;bindOpts();}
 function options(){
  const owned=Object.keys(G.lv),pool=[];
  for(const k in UP){const u=UP[k],l=u.w?(G.lv[k]||0):(G.pas[k]||0);if(l>=u.max)continue;if(u.w&&!G.lv[k]&&owned.length>=4)continue;pool.push(k);}
@@ -786,6 +849,7 @@ function levelUp(){
   :`<button class="pick" data-k="heal">${UP.vigor.icon}<strong>Second breakfast</strong><small>Every gift is full</small><span>Heal 40 health.</span></button>`;
  show(`<h2>Level ${G.lvl-G.pend+1}</h2><p>Who's a good knight? Choose a reward.</p><div class="picks">${cards}</div><div class="key">${TV?'Arrows to pick, OK or A to choose':'Keys 1, 2, 3 or arrows and Enter also choose'}</div>`);
  panel.querySelectorAll('.pick').forEach(b=>b.onclick=()=>choose(b.dataset.k));
+ if(AUTO){autoT=1.6;const k=panel.querySelector('.key');if(k)k.textContent='The computer is choosing…';}
 }
 function choose(k){
  if(k==='heal')P.hp=Math.min(P.max,P.hp+40);
@@ -794,15 +858,15 @@ function choose(k){
   if(k==='vigor'){P.max+=20;P.hp=Math.min(P.max,P.hp+20);}if(k==='swift')P.spd*=1.09;if(k==='reach')G.magnet*=1.35;if(k==='might')G.might+=.12;if(k==='haste')G.haste*=.92;if(k==='mend')G.regen+=.5;}
  G.pend--;if(G.pend>0)levelUp();else{state='play';ov.hidden=true;blurAll();}
 }
-function pause(){if(state==='play'){state='pause';HP.mode='pause';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano in a knight's helmet with a blue plume and shield, and Lady Goose in a tall pink hennin with a veil"><div class="pzt">${heroPlay}<h2>Paused</h2><p>Beano and Lady Goose take a play break, and Mommy often comes out to join in.</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level</span></div><div class="pzb"><button class="btn" id="res">Resume</button><button class="btn ghost" id="quit">Main menu</button></div>${optHtml()}</div></div>`);document.getElementById('res').onclick=resume;document.getElementById('quit').onclick=askQuit;bindOpts();}else if(state==='pause')resume();}
+function pause(){if(state==='play'){state='pause';HP.mode='pause';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano in a knight's helmet with a blue plume and shield, and Lady Goose in a tall pink hennin with a veil"><div class="pzt">${heroPlay}<h2>Paused</h2><p>${AUTO?'The computer is playing. Nothing from this run is saved.':'Sir Beano and Lady Goose take a play break, and Mommy often comes out to join in.'}</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level</span></div><div class="pzb"><button class="btn" id="res">${AUTO?'Keep watching':'Resume'}</button><button class="btn ghost" id="quit">Main menu</button></div>${optHtml()}</div></div>`);document.getElementById('res').onclick=resume;document.getElementById('quit').onclick=AUTO?quitRun:askQuit;bindOpts();}else if(state==='pause')resume();}
 function askQuit(){if(state!=='pause')return;state='quit';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano and Lady Goose in costume"><div class="pzt"><h2>Back to the main menu?</h2><p class="warn">This run will end. You survived <b>${fmt(G.t)}</b> and chased off <b>${G.kills}</b> pests.</p><div class="pzb"><button class="btn" id="stay">Keep playing</button><button class="btn ghost" id="leave">Leave run</button></div></div></div>`);document.getElementById('stay').onclick=resume;document.getElementById('leave').onclick=quitRun;}
-function quitRun(){const best=+store.get('sb-best')||0;if(G.t>best)store.set('sb-best',G.t);newGame();startMenu();}
+function quitRun(){const best=+store.get('sb-best')||0;if(!AUTO&&G.t>best)store.set('sb-best',G.t);AUTO=false;newGame();startMenu();}
 function resume(){state='play';ov.hidden=true;blurAll();last=performance.now();}
 function end(win){
- if(state==='over')return;state='over';const best=+store.get('sb-best')||0;if(G.t>best)store.set('sb-best',G.t);
+ if(state==='over')return;state='over';const best=+store.get('sb-best')||0;if(!AUTO&&G.t>best)store.set('sb-best',G.t);
  play(win?'win':'lose');HP.mode=win?'party':'nap';
- show(`${heroPlay}<h2 class="${win?'':'bad'}">${win?'Breakfast is served':'Beano and Lady Goose need a nap'}</h2><p>${win?'The back door opens, the bowl rattles, and every pest has fled the yard. Beano and Lady Goose are the goodest knights.':'Too many pests, too little fluff. They curl up together on the doormat to dream of revenge.'}</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level reached</span>${G.t>best?'<span><b>New</b>longest watch</span>':''}</div><button class="btn" id="again">Defend it again</button>`);
- document.getElementById('again').onclick=begin;
+ show(`${heroPlay}<h2 class="${win?'':'bad'}">${win?'Breakfast is served':'Beano and Lady Goose need a nap'}</h2><p>${win?'The back door opens, the bowl rattles, and every pest has fled the yard. Beano and Lady Goose are the goodest knights.':'Too many pests, too little fluff. They curl up together on the doormat to dream of revenge.'}</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level reached</span>${G.t>best&&!AUTO?'<span><b>New</b>longest watch</span>':''}</div>${AUTO?'<p class="warn">Spectating: this run was not saved.</p><div class="pzb"><button class="btn" id="again">Watch again</button><button class="btn ghost" id="tomenu">Main menu</button></div>':'<button class="btn" id="again">Defend it again</button>'}`);
+ document.getElementById('again').onclick=AUTO?watch:begin;if(AUTO)document.getElementById('tomenu').onclick=()=>{AUTO=false;newGame();startMenu();};
 }
 document.getElementById('pause').onclick=()=>{if(state==='play'||state==='pause')pause();};
 
@@ -856,7 +920,7 @@ function pollPad(){
 }
 
 /* ---------- loop ---------- */
-function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;pollPad();musicTick();if(state==='play')update(dt);if(W>0)draw();if((state==='menu'||state==='over'||state==='pause')&&!ov.hidden)heroTick(dt);if(state==='splash')splashTick(dt);requestAnimationFrame(frame);}
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;pollPad();musicTick();if(state==='play')update(dt);if(W>0)draw();if((state==='menu'||state==='over'||state==='pause')&&!ov.hidden)heroTick(dt);if(state==='splash')splashTick(dt);if(state==='level'&&AUTO&&(autoT-=dt)<=0){autoT=9;autoChoose();}requestAnimationFrame(frame);}
 splash();requestAnimationFrame(frame);
 }
 </script>
