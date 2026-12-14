@@ -113,7 +113,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.15';
+const GAME_VERSION='1.16';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -885,7 +885,7 @@ function resume(){state='play';ov.hidden=true;blurAll();last=performance.now();}
 function end(win){
  if(state==='over')return;state='over';const best=+store.get('sb-best')||0;if(!AUTO&&G.t>best)store.set('sb-best',G.t);
  play(win?'win':'lose');HP.mode=win?'party':'nap';
- show(`${heroPlay}<h2 class="${win?'':'bad'}">${win?'Breakfast is served':'Beano and Lady Goose need a nap'}</h2><p>${win?'The back door opens, the bowl rattles, and every pest has fled the yard. Beano and Lady Goose are the goodest knights.':'Too many pests, too little fluff. They curl up together on the doormat to dream of revenge.'}</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level reached</span>${G.t>best&&!AUTO?'<span><b>New</b>longest watch</span>':''}</div>${AUTO?'<p class="warn">Spectating: this run was not saved.</p><div class="pzb"><button class="btn" id="again">Watch again</button><button class="btn ghost" id="tomenu">Main menu</button></div>':'<button class="btn" id="again">Defend it again</button>'}`);
+ show(`${heroPlay}<h2 class="${win?'':'bad'}">${win?'Breakfast is served':'Sir Beano and Lady Goose need a nap'}</h2><p>${win?'The back door opens, the bowl rattles, and every pest has fled the yard. Sir Beano and Lady Goose are the goodest knights.':'Too many pests, too little fluff. They curl up together on the doormat to dream of revenge.'}</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level reached</span>${G.t>best&&!AUTO?'<span><b>New</b>longest watch</span>':''}</div>${AUTO?'<p class="warn">Spectating: this run was not saved.</p><div class="pzb"><button class="btn" id="again">Watch again</button><button class="btn ghost" id="tomenu">Main menu</button></div>':'<button class="btn" id="again">Defend it again</button>'}`);
  document.getElementById('again').onclick=AUTO?watch:begin;if(AUTO)document.getElementById('tomenu').onclick=()=>{AUTO=false;newGame();startMenu();};
 }
 document.getElementById('pause').onclick=()=>{if(state==='play'||state==='pause')pause();};
