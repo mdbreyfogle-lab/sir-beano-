@@ -32,12 +32,15 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
 - Input must keep working with keyboard, touch, gamepad and the TV remote D-pad. The app bridge calls
   `tvButton`, `tvStick`, `tvBack`, `tvPause` and `sbIdle`: keep those names and what they return.
 - Saves go through `store`, which uses the app's `window.SirBeanoApp` when present and `localStorage` otherwise.
-  Keys: `sb-best`, `sb-music`, `sb-sfx`, `sb-hd` (`'1'` = HD-2D graphics; Classic is the default), and `sb-codex` (the Bestiary unlocks and counts, JSON `{id: count}`).
+  Keys: `sb-best`, `sb-music`, `sb-sfx`, `sb-hd` (`'1'` = HD-2D graphics; Classic is the default), `sb-hdq` (the HD-2D quality step, 0–2), and `sb-codex` (the Bestiary unlocks and counts, JSON `{id: count}`).
   `sb-codex` also keeps tallies that aren't entries: `x:tantrum`, `x:calm` and `x:momcalm`.
 - Graphics: `draw()` is the Classic renderer. With `opt.hd` it hands off to `drawHD()` (the `HD` object): a tilted
   pixel-art view with sprites baked once in `hdBuild()`, moonlight shadows and a quarter-resolution light map.
   Effects both renderers share live in `drawAura()`, `pounceDust()` and `drawFx()`; inside them write text with `wtxt()`
-  so it stays upright in HD. `hdWatch()` drops back to Classic for the session if HD runs too slowly.
+  so it stays upright in HD. For speed, `drawHDWorld()` paints the yard into a smaller hidden canvas
+  (`HD.Q[HD.qi]` pixels per screen point, by temporarily swapping `cx` and `DPR`), which `drawHD()` stretches to the
+  screen before drawing effects and the HUD at full resolution. `hdWatch()` steps the quality down when frames run
+  slow and only drops back to Classic for the session after the lowest step. The pause screen shows frames a second.
   Every `TYPES` entry is baked automatically; a new pickup or prop must be added to `hdBuild()` and `drawHD()` by hand.
 - Lady Goose's tantrums: patience `P.pat` drains in `gooseTick`; `gooseWarn` → `gooseFight` (types in `TANTRUMS`) →
   `gooseEnd` (the roar), or `gooseCalm` when Beano stands still beside her or Mommy arrives. Tantrums are never lethal.

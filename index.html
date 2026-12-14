@@ -120,13 +120,13 @@ body.tv .btn:focus{transform:scale(1.06)}
 {
 const APP=/SirBeanoTV/.test(navigator.userAgent),TV=APP||location.hash==='#tv'||/Android TV|GoogleTV|BRAVIA|AFT[A-Z]|SmartTV|SMART-TV|Tizen|Web0S|CrKey/i.test(navigator.userAgent);
 if(TV)document.body.classList.add('tv');
-const cv=document.getElementById('cv'),cx=cv.getContext('2d'),ov=document.getElementById('ov'),panel=document.getElementById('panel');
+const cv=document.getElementById('cv'),ov=document.getElementById('ov'),panel=document.getElementById('panel');let cx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.max(1,W*DPR|0);cv.height=Math.max(1,H*DPR|0);}
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.21';
+const GAME_VERSION='1.22';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -405,7 +405,7 @@ function setMuteLabel(){const off=!opt.music&&!opt.sfx;muteBtn.style.opacity=off
 setMuteLabel();
 muteBtn.onclick=()=>{initAudio();const on=!(opt.music||opt.sfx);opt.music=opt.sfx=on;store.set('sb-music',on?'1':'0');store.set('sb-sfx',on?'1':'0');applyOpts();};
 const optHtml=()=>`<div class="opts"><button class="opt" data-o="music" aria-pressed="${opt.music}">Music: ${opt.music?'on':'off'}</button><button class="opt" data-o="sfx" aria-pressed="${opt.sfx}">Sound: ${opt.sfx?'on':'off'}</button><button class="opt" data-o="hd" aria-pressed="true" title="Classic or HD-2D pixel-art graphics">Graphics: ${optLabel('hd')}</button></div>`;
-const optLabel=k=>k==='hd'?(opt.hd?(HD.off?'HD-2D (paused: too slow here)':'HD-2D'):'Classic'):opt[k]?'on':'off';
+const optLabel=k=>k==='hd'?(opt.hd?(HD.off?'HD-2D (paused: too slow here)':'HD-2D'+['',' (lighter)',' (lightest)'][HD.qi]):'Classic'):opt[k]?'on':'off';
 function bindOpts(){panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{initAudio();const k=b.dataset.o;opt[k]=!opt[k];store.set('sb-'+k,opt[k]?'1':'0');applyOpts();
  if(k==='hd')HD.off=false;b.textContent=(k==='music'?'Music: ':k==='sfx'?'Sound: ':'Graphics: ')+optLabel(k);if(k!=='hd')b.setAttribute('aria-pressed',opt[k]);if(k==='sfx')play('yip');});}
 
@@ -655,7 +655,10 @@ function hash(i,j){let h=(i*374761393+j*668265263)|0;h=Math.imul(h^(h>>>13),1274
    moonlight shadow across the grass, and a light map (dim moonlight, then lamps, Mommy, barks, fireflies) is
    multiplied over the scene. Effects and the HUD stay smooth and bright on top, as HD-2D games do.
    If the screen can't keep up, the game quietly falls back to classic for the rest of the session (HD.off). */
-const HD={Z:1.2,KY:.72,PXS:.7,LX:.5,LY:.42,ready:false,off:false,slowT:0,ema:1/60,S:{},LM:null,glow:{}};
+// The yard is drawn into a smaller hidden canvas (HD.Q[HD.qi] pixels per screen point) and stretched to the screen,
+// so a 4K or 1080p TV doesn't have to paint every pixel of the lawn, sprites and light map each frame.
+// If frames run slow the quality steps down (remembered in sb-hdq); only after the lowest step does it fall back to classic.
+const HD={Z:1.2,KY:.72,PXS:.7,LX:.5,LY:.42,ready:false,off:false,slowT:0,ema:1/60,S:{},LM:null,glow:{},Q:[1,.75,.5],qi:Math.min(2,Math.max(0,+store.get('sb-hdq')||0)),B:null,bx:null};
 const hdOn=()=>opt.hd&&!HD.off;
 function hdPix(c,k,outline){const w=c.width,h=c.height,g=c.getContext('2d'),im=g.getImageData(0,0,w,h),a=im.data,px=[];
  for(let i=0;i<a.length;i+=4){if(a[i+3]<120){a[i+3]=0;continue;}a[i+3]=255;px.push(i);}
@@ -704,6 +707,17 @@ function hdBuild(){const S=HD.S;
   const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`rgba(${c},1)`);gr.addColorStop(.4,`rgba(${c},.55)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(0,0,64,64);HD.glow[k]=s;}
 }
 function drawHD(sx,sy){
+ const main=cx,dpr=DPR,q=HD.Q[HD.qi],bw=Math.max(1,Math.round(W*q)),bh=Math.max(1,Math.round(H*q));
+ if(!HD.B){HD.B=document.createElement('canvas');HD.bx=HD.B.getContext('2d',{alpha:false});}
+ if(HD.B.width!==bw||HD.B.height!==bh){HD.B.width=bw;HD.B.height=bh;}
+ cx=HD.bx;DPR=q;try{drawHDWorld(sx,sy);}finally{cx=main;DPR=dpr;}
+ cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=false;cx.drawImage(HD.B,0,0,cv.width,cv.height);cx.globalCompositeOperation='source-over';
+ // effects and text, bright and sharp on top at full resolution, through the tilted world transform
+ HDT=1;const Z=HD.Z,KY=HD.KY,oy0=H*.52;
+ cx.setTransform(DPR*Z,0,0,DPR*KY*Z,DPR*(W/2-P.x*Z+sx),DPR*(oy0-P.y*KY*Z+sy));cx.imageSmoothingEnabled=true;drawAura();if(P.lmood==='fight'&&P.ltype==='pounce')pounceDust();drawFx();
+ cx.setTransform(DPR,0,0,DPR,0,0);HDT=0;hud();
+}
+function drawHDWorld(sx,sy){
  HDT=1;const Z=HD.Z,KY=HD.KY,PXS=HD.PXS/Z,oy0=H*.52,S=HD.S;
  const gs=(x,y)=>[(x-P.x)*Z+W/2+sx,(y-P.y)*KY*Z+oy0+sy];
  const world=()=>cx.setTransform(DPR*Z,0,0,DPR*KY*Z,DPR*(W/2-P.x*Z+sx),DPR*(oy0-P.y*KY*Z+sy));
@@ -754,18 +768,21 @@ function drawHD(sx,sy){
  // darker edges, folded into the light map so they cost no extra full-screen pass
  if(!HD.vg||HD.vgW!==lw||HD.vgD!==Math.round(dawn*20)){HD.vgW=lw;HD.vgD=Math.round(dawn*20);const g=lm.createRadialGradient(lw/2,lh/2,Math.min(lw,lh)*.35,lw/2,lh/2,Math.hypot(lw,lh)*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(10,12,30,${.55-dawn*.4})`);HD.vg=g;}
  lm.globalCompositeOperation='source-over';lm.fillStyle=HD.vg;lm.fillRect(0,0,lw,lh);
- cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=true;cx.globalCompositeOperation='multiply';cx.drawImage(LM,0,0,cv.width,cv.height);
+ cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=true;cx.globalCompositeOperation='multiply';cx.drawImage(LM,0,0,cx.canvas.width,cx.canvas.height);
  // glows that should shine past the darkness: lamp heads and fireflies
  cx.globalCompositeOperation='lighter';cx.setTransform(DPR,0,0,DPR,0,0);
  for(const o of tall)if(o.b===S.lamp){const [X,Y]=gs(o.x,o.y+foot(o.b));cx.globalAlpha=.55;cx.drawImage(HD.glow.warm,X-26,Y-28/PXS-26,52,52);}
  for(const [x,y,h,a] of flies){const [X,Y]=gs(x,y);cx.globalAlpha=a;cx.drawImage(HD.glow.green,X-8,Y-h*Z-8,16,16);cx.fillStyle='#f6ffd0';cx.fillRect(X-1,Y-h*Z-1,2,2);}
- cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
- // effects and text, bright on top, through the tilted world transform
- world();cx.imageSmoothingEnabled=true;drawAura();if(pounce)pounceDust();drawFx();
- cx.setTransform(DPR,0,0,DPR,0,0);HDT=0;hud();
+ cx.globalAlpha=1;cx.globalCompositeOperation='source-over';HDT=0;
 }
 // Watch the frame rate while playing in HD-2D; if it stays poor, finish the session in classic.
-function hdWatch(dt){if(!hdOn()||state!=='play')return;HD.ema+=(dt-HD.ema)*.05;if(HD.ema>1/26){if((HD.slowT+=dt)>8){HD.off=true;G.txt.push({x:P.x,y:P.y-50,v:'Switched to classic graphics for smoother play',l:3,c:'#ffd36b'});}}else HD.slowT=Math.max(0,HD.slowT-dt);}
+let FPSE=1/60;
+function hdWatch(dt){if(state!=='play')return;FPSE+=(dt-FPSE)*.05;if(!hdOn()||!HD.ready)return;HD.ema+=(dt-HD.ema)*.05;
+ const low=HD.qi>=HD.Q.length-1;
+ if(HD.ema>(low?1/26:1/48)){if((HD.slowT+=dt)>(low?8:3)){HD.slowT=0;HD.ema=1/60;
+  if(!low){HD.qi++;store.set('sb-hdq',String(HD.qi));}
+  else{HD.off=true;G.txt.push({x:P.x,y:P.y-50,v:'Switched to classic graphics for smoother play',l:3,c:'#ffd36b'});}}}
+ else HD.slowT=Math.max(0,HD.slowT-dt);}
 
 /* Drawing shared by the classic and HD-2D renderers. Both call these with the world transform already set
    (HD-2D tilts the ground, so wtxt() keeps text upright). */
@@ -1224,7 +1241,7 @@ function choose(k){
   if(k==='vigor'){P.max+=20;P.hp=Math.min(P.max,P.hp+20);}if(k==='swift')P.spd*=1.09;if(k==='reach')G.magnet*=1.35;if(k==='might')G.might+=.12;if(k==='haste')G.haste*=.92;if(k==='mend')G.regen+=.5;}
  G.pend--;if(G.pend>0)levelUp();else{state='play';ov.hidden=true;blurAll();}
 }
-function pause(){if(state==='play'){state='pause';HP.mode='pause';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano in a knight's helmet with a blue plume and shield, and Lady Goose in a tall pink hennin with a veil"><div class="pzt">${heroPlay}<h2>Paused</h2><p>${AUTO?'The computer is playing. Nothing from this run is saved.':'Sir Beano and Lady Goose take a play break, and Mommy often comes out to join in.'}</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level</span></div><div class="pzb"><button class="btn" id="res">${AUTO?'Keep watching':'Resume'}</button><button class="btn ghost" id="quit">Main menu</button></div>${optHtml()}</div></div>`);document.getElementById('res').onclick=resume;document.getElementById('quit').onclick=AUTO?quitRun:askQuit;bindOpts();}else if(state==='pause')resume();}
+function pause(){if(state==='play'){state='pause';HP.mode='pause';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano in a knight's helmet with a blue plume and shield, and Lady Goose in a tall pink hennin with a veil"><div class="pzt">${heroPlay}<h2>Paused</h2><p>${AUTO?'The computer is playing. Nothing from this run is saved.':'Sir Beano and Lady Goose take a play break, and Mommy often comes out to join in.'}</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level</span><span><b>${Math.round(1/FPSE)}</b>frames a second</span></div><div class="pzb"><button class="btn" id="res">${AUTO?'Keep watching':'Resume'}</button><button class="btn ghost" id="quit">Main menu</button></div>${optHtml()}</div></div>`);document.getElementById('res').onclick=resume;document.getElementById('quit').onclick=AUTO?quitRun:askQuit;bindOpts();}else if(state==='pause')resume();}
 function askQuit(){if(state!=='pause')return;state='quit';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano and Lady Goose in costume"><div class="pzt"><h2>Back to the main menu?</h2><p class="warn">This run will end. You survived <b>${fmt(G.t)}</b> and chased off <b>${G.kills}</b> pests.</p><div class="pzb"><button class="btn" id="stay">Keep playing</button><button class="btn ghost" id="leave">Leave run</button></div></div></div>`);document.getElementById('stay').onclick=resume;document.getElementById('leave').onclick=quitRun;}
 function quitRun(){cxSave();const best=+store.get('sb-best')||0;if(!AUTO&&G.t>best)store.set('sb-best',G.t);AUTO=false;newGame();startMenu();}
 function resume(){state='play';ov.hidden=true;blurAll();last=performance.now();}
