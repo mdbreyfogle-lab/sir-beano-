@@ -32,6 +32,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 .panel h2.studio{font-size:clamp(30px,5vw,44px);margin:2px 0 8px}
 .dedic{font-style:italic;color:var(--ink)!important;font-size:18px}.dedic span{display:block;text-align:right;max-width:30ch;margin:2px auto 0;font-style:normal;color:var(--gold)}
 .splashscr .herocv{margin-bottom:12px}
+.panel p.memory{margin:16px auto 0;font-size:15px;font-style:italic;color:var(--mute);opacity:.6;letter-spacing:.02em}
 .cxtabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}
 .cxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:0 0 10px}
 .cxe{display:flex;align-items:center;gap:8px;font:700 14px 'Alegreya Sans',sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;min-height:44px;cursor:pointer;text-align:left;line-height:1.15}
@@ -124,7 +125,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.17';
+const GAME_VERSION='1.18';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -851,8 +852,8 @@ const CXLIST=[
   haste:'A happy, wagging tail gets every weapon ready again sooner.',
   mend:'Belly rubs slowly heal the pair, and a well-rubbed puppy throws fewer tantrums.'}).map(([k,lore])=>{const u=UP[k];return {id:'u:'+k,name:u.name,kind:u.w?'Weapon':'Passive gift',img:()=>u.icon,lore,
   how:k==='bolt'?'Start a run to learn more.':'Choose it on a level-up to learn more.',stats:n=>[['Kind',u.w?'Weapon':'Passive'],['Max level',u.max],['First level',u.d(0)],['Times taken',n]]};}),
- [{id:'f:beano',name:'Sir Beano',kind:'Hero',always:1,img:()=>cxImg(SPR.beano),lore:'Bravest bichon of the household, in a knight\'s helmet and a blue cape. He fears nothing in the yard except, possibly, Bath Time.',stats:()=>[['Breed','Bichon frisé'],['Weight','18 lb'],['Title','Knight of the lawn']]},
-  {id:'f:goose',name:'Lady Goose',kind:'Hero',always:1,img:()=>cxImg(SPR.lucy),lore:'A maltese puppy, small but fearless, with a pink bow. She throws every other tennis ball, and when she gets frustrated she pounces on Beano.',stats:()=>[['Breed','Maltese'],['Weight','8 lb'],['Title','Lady of the yard']]},
+ [{id:'f:beano',name:'Sir Beano',kind:'Hero',always:1,img:()=>cxImg(SPR.beano),lore:'Bravest bichon of the household, in a knight\'s helmet and a blue cape. He fears nothing in the yard except, possibly, Bath Time.',stats:()=>[['Breed','Bichon frisé'],['Weight','18 lb'],['Title','Knight of the Courtyard']]},
+  {id:'f:goose',name:'Lady Goose',kind:'Hero',always:1,img:()=>cxImg(SPR.lucy),lore:'A maltese puppy, small but fearless, with a pink bow. She throws every other tennis ball, and when she gets frustrated she pounces on Beano.',stats:()=>[['Breed','Maltese'],['Weight','8 lb'],['Title','Lady of the Lawn']]},
   {id:'f:mom',name:'Mommy',kind:'Friend',img:()=>cxImg(SPR.mom),lore:'When the pups are low on health she rushes in, shoos the pests away and kisses them better. She can even calm a tantrum.',how:"She comes when the pups need her most.",stats:n=>[['Heals','45% of max health'],['Comes at','under 30% health'],['Back after','75 seconds'],['Visits',n]]},
   {id:'t:kibble',name:'Kibble',kind:'Treat',img:()=>cxImg(SPR.kibble),lore:'Dropped by the smallest pests. Every crunchy piece fills the level bar a little.',how:'Pick one up to learn more.',stats:n=>[['Worth','1'],['Collected',n]]},
   {id:'t:treat',name:'Bone treat',kind:'Treat',img:()=>cxImg(SPR.treat),lore:'A proper biscuit bone, left behind by bigger pests or bundled from loose kibble.',how:'Pick one up to learn more.',stats:n=>[['Worth','2 to 9'],['Collected',n]]},
@@ -905,7 +906,7 @@ function drawDox(wag){const g=DOX.getContext('2d');g.setTransform(1,0,0,1,0,0);g
 const SP={t:0,fx:[]};
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!ac||ac.state!=='running')initAudio();},true));
 function splash(){state='splash';SP.t=0;SP.fx=[];initAudio();
- show(`<div class="splashscr"><canvas class="doxcv" id="doxcv" width="64" height="40" role="img" aria-label="Doodle Ranch logo: a reddish-brown dachshund in a straw hat"></canvas><h2 class="studio">A Doodle Ranch Production</h2><p class="dedic">For my loving wife; you're the hero in all of our stories.<span>— mb</span></p><canvas class="herocv" id="wavecv" role="img" aria-label="Lady Goose, Mommy and Sir Beano waving hello"></canvas><button class="btn" id="cont">${TV?'Press OK to continue':'Click to continue'}</button></div>`);
+ show(`<div class="splashscr"><canvas class="doxcv" id="doxcv" width="64" height="40" role="img" aria-label="Doodle Ranch logo: a reddish-brown dachshund in a straw hat"></canvas><h2 class="studio">A Doodle Ranch Production</h2><p class="dedic">For my loving wife; you're the hero in all of our stories.<span>— mb</span></p><canvas class="herocv" id="wavecv" role="img" aria-label="Lady Goose, Mommy and Sir Beano waving hello"></canvas><button class="btn" id="cont">${TV?'Press OK to continue':'Click to continue'}</button><p class="memory">In loving memory of Vinnie, Jasper and Tucker</p></div>`);
  document.getElementById('cont').onclick=e=>{e.stopPropagation();leaveSplash();};}
 function leaveSplash(){if(state==='splash')startMenu();}
 ov.addEventListener('click',()=>{if(state==='splash')leaveSplash();});
