@@ -138,7 +138,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.27';
+const GAME_VERSION='1.28';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -310,7 +310,7 @@ function drawMom(g,step,c,blow,wave,K=LOOK.mom){
  if(T==='hoodie'){g.fillStyle=shade(tc,-.18);g.beginPath();g.ellipse(0,sh-.4,9,3.6,0,0,TAU);g.fill();g.fillStyle=shade(tc,-.3);g.beginPath();g.ellipse(0,sh+.4,5,2,0,0,TAU);g.fill();
   g.strokeStyle=W2;g.lineWidth=.7;g.beginPath();g.moveTo(-2,sh+1.4);g.lineTo(-2.4,sh+9);g.moveTo(2,sh+1.4);g.lineTo(2.4,sh+9);g.stroke();
   g.fillStyle=shade(tc,-.12);g.beginPath();g.roundRect(-6.5,hip-8.5,13,5.5,2);g.fill();}
- if(T==='jersey'){g.fillStyle=W2;g.font='bold 9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('18',0,sh+13);g.fillStyle=shade(tc,-.3);g.fillRect(-11.8,tb-2.4,23.6,1.4);}
+ if(T==='jersey'){g.fillStyle=W2;g.font='bold 9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('7',0,sh+13);g.fillStyle=shade(tc,-.3);g.fillRect(-11.8,tb-2.4,23.6,1.4);}
  if(wave==null){
  /* bare arms with short sleeves, hands clasped in front */
  for(const m of[1,-1]){g.fillStyle=m>0?sk:sk2;g.beginPath();g.moveTo(m*11,sh+1);g.quadraticCurveTo(m*14.5,sh+15,m*3.5,sh+21);g.lineTo(m*1.5,sh+18);g.quadraticCurveTo(m*8.5,sh+13,m*8,sh+3);g.closePath();g.fill();
@@ -1284,7 +1284,8 @@ const CXLIST=[
 const CXTABS=['Pests','Gifts','Treats & friends'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
- ['1.27','Dec 14, 2026',"More tops for Mommy",['Eight new tops for Mommy in Dress up: blouse, hoodie, cardigan, blazer, flannel shirt, a number 18 jersey, a dress and overalls.','The dress and the overalls are one piece, so they replace her bottoms while she wears them.','Sweaters, hoodies, cardigans, blazers and flannels have long sleeves in the same colour.']],
+ ['1.28','Dec 14, 2026','Lucky number 7',['Mommy\'s jersey now has a number 7 on the front.']],
+ ['1.27','Dec 14, 2026',"More tops for Mommy",['Eight new tops for Mommy in Dress up: blouse, hoodie, cardigan, blazer, flannel shirt, a number 7 jersey, a dress and overalls.','The dress and the overalls are one piece, so they replace her bottoms while she wears them.','Sweaters, hoodies, cardigans, blazers and flannels have long sleeves in the same colour.']],
  ['1.26','Dec 14, 2026','Dress up colours on the TV',['On the TV remote, down now steps from an item to its colour, then on to the next item, so every colour can be reached. Left and right change whichever one is highlighted.']],
  ['1.25','Dec 14, 2026','Dress up on phones',['Dress up fits phone screens: the preview sits above the choices, so every item and colour can be tapped.','Tap the right side of a row for the next choice, or the left side to go back one.']],
  ['1.24','Dec 14, 2026','Dress up',['A Dress up button on the main menu: change Sir Beano, Lady Goose and Mommy\'s head, body and accessory, each in any colour.','Sir Beano can wear a crown, party hat, wizard hat, cap, top hat or flower, a sweater, scarf or bandana, and sunglasses, a bow tie, a medal or a necklace.','Lady Goose gets a tiara, flower crown, beret and more, a tutu, and heart-shaped glasses.','Mommy can pick a sun hat, cap, headband, flower clip or tiara, a t-shirt, tank top or sweater, shorts, a skirt or jeans, sneakers or boots, and sunglasses, a necklace or a purse.','Outfits show everywhere: in the yard, on the menu lawn, in HD-2D and in the Bestiary. Reset puts a character back in their classic look.']],
