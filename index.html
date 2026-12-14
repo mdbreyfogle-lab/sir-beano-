@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Sir Beano">
+<meta name="theme-color" content="#1d3a24">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Sir Beano</title>
 <meta name="claude:search" content="Sir Beano is a top-down survival bullet-hell game in the style of Vampire Survivors. You steer a fluffy bichon knight and his little maltese companion Lady Goose around a backyard at night while tennis balls, squeaky toys and barks fire on their own, collect kibble and bone treats, and pick upgrades each level until breakfast at ten minutes, while Lady Goose's patience runs down and she throws puppy tantrums: pounces, zoomies, sit-ins, ball theft and yapping fits. Enemies are fleas, squirrels, alley cats, rogue sprinklers, vacuum cleaners and a giant bathtub boss, drawn as canvas sprites on a night lawn.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -138,7 +144,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.28';
+const GAME_VERSION='1.29';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -1284,6 +1290,7 @@ const CXLIST=[
 const CXTABS=['Pests','Gifts','Treats & friends'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.29','Dec 14, 2026','Home Screen icon',['On an iPhone, Add to Home Screen now gives Sir Beano his own icon: Beano and Lady Goose on the lawn.','Opened from that icon, the game runs full screen without Safari\'s toolbars.']],
  ['1.28','Dec 14, 2026','Lucky number 7',['Mommy\'s jersey now has a number 7 on the front.']],
  ['1.27','Dec 14, 2026',"More tops for Mommy",['Eight new tops for Mommy in Dress up: blouse, hoodie, cardigan, blazer, flannel shirt, a number 7 jersey, a dress and overalls.','The dress and the overalls are one piece, so they replace her bottoms while she wears them.','Sweaters, hoodies, cardigans, blazers and flannels have long sleeves in the same colour.']],
  ['1.26','Dec 14, 2026','Dress up colours on the TV',['On the TV remote, down now steps from an item to its colour, then on to the next item, so every colour can be reached. Left and right change whichever one is highlighted.']],
