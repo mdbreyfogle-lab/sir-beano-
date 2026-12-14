@@ -138,7 +138,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.26';
+const GAME_VERSION='1.27';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -166,12 +166,12 @@ const WARD={
   ['acc','Accessory',[['none','Nothing'],['sun','Sunglasses'],['heart','Heart glasses'],['pearls','Necklace'],['bowtie','Bow tie'],['medal','Medal']]]],
   def:{head:'bow',headC:'pink',body:'none',bodyC:'pink',acc:'none',accC:'white'}},
  mom:{name:'Mommy',slots:[['head','Head',[['none','Nothing'],['sunhat','Sun hat'],['cap','Baseball cap'],['headband','Headband'],['flower','Flower clip'],['tiara','Tiara']]],
-  ['top','Top',[['tee','T-shirt'],['tank','Tank top'],['sweater','Sweater']]],
+  ['top','Top',[['tee','T-shirt'],['tank','Tank top'],['blouse','Blouse'],['sweater','Sweater'],['hoodie','Hoodie'],['cardigan','Cardigan'],['blazer','Blazer'],['flannel','Flannel shirt'],['jersey','Jersey'],['dress','Dress'],['overalls','Overalls']]],
   ['bottom','Bottoms',[['shorts','Shorts'],['skirt','Skirt'],['jeans','Jeans']]],
   ['shoes','Shoes',[['sneakers','Sneakers'],['boots','Boots']]],
   ['acc','Accessory',[['none','Nothing'],['sun','Sunglasses'],['pearls','Necklace'],['purse','Purse']]]],
   def:{head:'none',headC:'pink',top:'tee',topC:'blush',bottom:'shorts',bottomC:'denim',shoes:'sneakers',shoesC:'white',acc:'none',accC:'gold'}}};
-const LOOK={};
+const LOOK={},ONEPIECE=new Set(['dress','overalls']),LONGSLEEVE=new Set(['sweater','hoodie','cardigan','blazer','flannel']);
 {let sv={};try{sv=JSON.parse(store.get('sb-look')||'{}')||{};}catch(e){}
  for(const k in WARD){const L=LOOK[k]=Object.assign({},WARD[k].def);const o=sv[k]||{};
   for(const [sl,,opts] of WARD[k].slots){if(opts.some(q=>q[0]===o[sl]))L[sl]=o[sl];if(PAL[o[sl+'C']])L[sl+'C']=o[sl+'C'];}}}
@@ -263,10 +263,10 @@ function medal(g,c,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=c;g
  g.fillStyle='#c99a2e';g.beginPath();g.arc(0,5.4,2.9,0,TAU);g.fill();g.fillStyle='#ffd36b';g.beginPath();g.arc(-.2,5.2,2.3,0,TAU);g.fill();g.fillStyle='#fff6d2';g.fillRect(-1.2,4.2,.9,.9);g.restore();}
 function pearls(g,c,x0,x1,y,sag,r){const n=Math.max(4,Math.round((x1-x0)/(r*1.9)));for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,yy=y+Math.sin(t*Math.PI)*sag;g.fillStyle=shade(c,-.22);g.beginPath();g.arc(x+.25,yy+.3,r,0,TAU);g.fill();g.fillStyle=c;g.beginPath();g.arc(x,yy,r,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(x-r*.5,yy-r*.5,r*.45,r*.45);}}
 function drawMom(g,step,c,blow,wave,K=LOOK.mom){
- const tc=lc(K.topC),bc=lc(K.bottomC),fc=lc(K.shoesC),ac=lc(K.accC),hc=lc(K.headC),sweat=K.top==='sweater',tank=K.top==='tank',L=26-11*c,sw=Math.sin(step)*(1-c),l1=Math.max(0,sw)*3,l2=Math.max(0,-sw)*3,sh=-L-30,hip=-L-5,sl=Math.min(10,L-6);
+ const tc=lc(K.topC),bc=lc(K.bottomC),fc=lc(K.shoesC),ac=lc(K.accC),hc=lc(K.headC),T=K.top,tank=T==='tank',one=ONEPIECE.has(T),longS=LONGSLEEVE.has(T),L=26-11*c,sw=Math.sin(step)*(1-c),l1=Math.max(0,sw)*3,l2=Math.max(0,-sw)*3,sh=-L-30,hip=-L-5,sl=Math.min(10,L-6);
  /* legs (bare below light denim shorts) and white sneakers */
  g.fillStyle='#f3c9b0';g.beginPath();g.roundRect(-7,-L+2-l1,5,L-2,2);g.roundRect(2,-L+2-l2,5,L-2,2);g.fill();
- if(K.bottom==='jeans'){g.fillStyle=bc;g.beginPath();g.roundRect(-7.6,hip-l1*.4,6.2,L+2.5-l1*.6,[0,0,1.2,1.2]);g.roundRect(1.4,hip-l2*.4,6.2,L+2.5-l2*.6,[0,0,1.2,1.2]);g.fill();
+ if(K.bottom==='jeans'&&!one){g.fillStyle=bc;g.beginPath();g.roundRect(-7.6,hip-l1*.4,6.2,L+2.5-l1*.6,[0,0,1.2,1.2]);g.roundRect(1.4,hip-l2*.4,6.2,L+2.5-l2*.6,[0,0,1.2,1.2]);g.fill();
   g.fillStyle=shade(bc,-.15);g.fillRect(-3.2,hip+2-l1*.4,1,L-6);g.fillRect(5.8,hip+2-l2*.4,1,L-6);}
  g.fillStyle='#e6b497';g.fillRect(-3.4,hip+sl-l1,1.4,L+2-sl);g.fillRect(5.6,hip+sl-l2,1.4,L+2-sl);
  for(const [x,l] of[[-5,l1],[5,l2]]){g.fillStyle='#d9dde3';g.beginPath();g.ellipse(x,-1.1-l,4.8,2.3,0,0,TAU);g.fill();
@@ -274,26 +274,47 @@ function drawMom(g,step,c,blow,wave,K=LOOK.mom){
   g.fillStyle=fc;g.beginPath();g.ellipse(x,-1.8-l,4.4,2.1,0,0,TAU);g.fill();g.fillStyle=K.shoes==='boots'?shade(fc,-.2):'#ffb3c9';g.fillRect(x-1.2,-3.2-l,2.4,.8);}
  g.fillStyle='#c9a45a';g.beginPath();g.moveTo(-11,sh-16);g.quadraticCurveTo(-16,sh+2,-12,sh+7);g.lineTo(12,sh+7);g.quadraticCurveTo(16,sh+2,11,sh-16);g.closePath();g.fill();
  /* bare midriff under the cropped tee */
- g.fillStyle='#f6d5c0';g.fillRect(-10.5,hip-6,21,6);g.fillStyle='#eec3ab';g.fillRect(3,hip-6,7.5,6);
+ if(!one){g.fillStyle='#f6d5c0';g.fillRect(-10.5,hip-6,21,6);g.fillStyle='#eec3ab';g.fillRect(3,hip-6,7.5,6);}
  /* shorts (or a skirt, or the top of the jeans) */
- if(K.bottom==='skirt'){g.fillStyle=bc;g.beginPath();g.moveTo(-11.5,hip-1);g.lineTo(11.5,hip-1);g.lineTo(14,hip+sl+2);g.quadraticCurveTo(0,hip+sl+4.5,-14,hip+sl+2);g.closePath();g.fill();
+ if(one){}
+ else if(K.bottom==='skirt'){g.fillStyle=bc;g.beginPath();g.moveTo(-11.5,hip-1);g.lineTo(11.5,hip-1);g.lineTo(14,hip+sl+2);g.quadraticCurveTo(0,hip+sl+4.5,-14,hip+sl+2);g.closePath();g.fill();
   g.fillStyle=shade(bc,-.12);g.beginPath();g.moveTo(3,hip-1);g.lineTo(11.5,hip-1);g.lineTo(14,hip+sl+2);g.quadraticCurveTo(8,hip+sl+3.6,3.5,hip+sl+3.6);g.closePath();g.fill();
   g.strokeStyle=shade(bc,.35);g.lineWidth=.8;g.beginPath();g.moveTo(-13.5,hip+sl+1.6);g.quadraticCurveTo(0,hip+sl+3.8,13.5,hip+sl+1.6);g.stroke();}
  else{g.fillStyle=bc;g.beginPath();if(K.bottom==='shorts'){g.roundRect(-11.5,hip-l1*.4,11.2,sl,[0,0,1.5,1.5]);g.roundRect(.3,hip-l2*.4,11.2,sl,[0,0,1.5,1.5]);}g.rect(-11.5,hip-1,23,4);g.fill();
  if(K.bottom==='shorts'){g.fillStyle=shade(bc,.3);g.fillRect(-11.5,hip+sl-2-l1*.4,11.2,1.6);g.fillRect(.3,hip+sl-2-l2*.4,11.2,1.6);}
  g.strokeStyle=shade(bc,-.15);g.lineWidth=.7;g.beginPath();g.moveTo(0,hip-1);g.lineTo(0,hip+3.5);g.moveTo(-9,hip+.8);g.quadraticCurveTo(-6,hip+3,-3.5,hip+.8);g.moveTo(9,hip+.8);g.quadraticCurveTo(6,hip+3,3.5,hip+.8);g.stroke();}
- /* the top: a cropped t-shirt, a tank top or a sweater */
- const tb=sweat?hip+1:hip-4,ts=shade(tc,-.06),sk=sweat?tc:'#eab89c',sk2=sweat?ts:'#f3c9b0';
- g.fillStyle=tc;g.beginPath();if(tank){g.moveTo(-9,sh+2);g.lineTo(9,sh+2);}else{g.moveTo(-11,sh);g.lineTo(11,sh);}g.lineTo(11.8,tb);g.lineTo(-11.8,tb);g.closePath();g.fill();
+ /* the top. Dresses and overalls are one piece and replace the bottoms. */
+ const crop=T==='tee'||T==='tank',tb=crop?hip-4:T==='dress'?hip-1:hip+1,base=T==='overalls'?'#f6f6f8':tc,ts=shade(base,-.06),sk=longS?tc:'#eab89c',sk2=longS?shade(tc,-.06):'#f3c9b0',W2='#f6f6f8';
+ g.fillStyle=base;g.beginPath();if(tank){g.moveTo(-9,sh+2);g.lineTo(9,sh+2);}else{g.moveTo(-11,sh);g.lineTo(11,sh);}g.lineTo(11.8,tb);g.lineTo(-11.8,tb);g.closePath();g.fill();
  g.fillStyle=ts;g.beginPath();g.moveTo(3,sh+3);g.lineTo(tank?9:11,tank?sh+2:sh);g.lineTo(11.8,tb);g.lineTo(3,tb);g.closePath();g.fill();
  if(tank){g.fillStyle=tc;g.fillRect(-8.6,sh-.5,2.4,3);g.fillRect(6.2,sh-.5,2.4,3);}
- if(sweat){g.fillStyle=shade(tc,-.15);g.fillRect(-11.8,tb-2,23.6,2);}
- g.fillStyle='#f6d5c0';g.beginPath();g.arc(0,sh,tank?5.2:4.2,0,Math.PI);g.fill();
- g.strokeStyle=shade(tc,-.15);g.lineWidth=1;g.beginPath();g.arc(0,sh,tank?5.2:4.2,0,Math.PI);g.stroke();
+ if(T==='flannel'){g.save();g.beginPath();g.rect(-11.8,sh,23.6,tb-sh);g.clip();g.globalAlpha=.55;g.fillStyle=shade(tc,-.35);for(let x=-10;x<12;x+=5)g.fillRect(x,sh,1.6,tb-sh);for(let y=sh+2;y<tb;y+=5)g.fillRect(-12,y,24,1.6);
+  g.globalAlpha=.35;g.fillStyle=shade(tc,.5);for(let x=-8;x<12;x+=5)g.fillRect(x,sh,.5,tb-sh);g.restore();}
+ if(T==='sweater'||T==='hoodie'||T==='cardigan'){g.fillStyle=shade(tc,-.15);g.fillRect(-11.8,tb-2,23.6,2);}
+ if(T==='dress'){g.fillStyle=tc;g.beginPath();g.moveTo(-11.8,hip-1.5);g.lineTo(11.8,hip-1.5);g.lineTo(15.5,hip+sl+5);g.quadraticCurveTo(0,hip+sl+8,-15.5,hip+sl+5);g.closePath();g.fill();
+  g.fillStyle=ts;g.beginPath();g.moveTo(3,hip-1.5);g.lineTo(11.8,hip-1.5);g.lineTo(15.5,hip+sl+5);g.quadraticCurveTo(9,hip+sl+7,3.5,hip+sl+7.3);g.closePath();g.fill();
+  g.strokeStyle=shade(tc,.4);g.lineWidth=1;g.beginPath();g.moveTo(-15,hip+sl+4.6);g.quadraticCurveTo(0,hip+sl+7.4,15,hip+sl+4.6);g.stroke();
+  g.fillStyle=shade(tc,-.25);g.fillRect(-11.8,hip-3,23.6,2.2);g.beginPath();g.arc(-6,hip-2,1.5,0,TAU);g.fill();}
+ if(T==='overalls'){g.fillStyle=tc;g.beginPath();g.roundRect(-11.5,hip-1-l1*.2,11.2,sl+1,[0,0,1.5,1.5]);g.roundRect(.3,hip-1-l2*.2,11.2,sl+1,[0,0,1.5,1.5]);g.rect(-11.5,hip-2,23,4);g.roundRect(-6.5,sh+7,13,hip-sh-6,[1.5,1.5,0,0]);g.fill();
+  g.strokeStyle=tc;g.lineWidth=2;g.beginPath();g.moveTo(-8.5,sh);g.lineTo(-5.6,sh+8);g.moveTo(8.5,sh);g.lineTo(5.6,sh+8);g.stroke();
+  g.fillStyle=shade(tc,-.15);g.fillRect(-3.5,sh+10,7,5);g.fillStyle='#ffd36b';g.beginPath();g.arc(-5,sh+8.4,1,0,TAU);g.arc(5,sh+8.4,1,0,TAU);g.fill();
+  g.strokeStyle=shade(tc,-.2);g.lineWidth=.7;g.beginPath();g.moveTo(0,hip);g.lineTo(0,hip+4);g.stroke();}
+ if(T!=='hoodie'){g.fillStyle='#f6d5c0';g.beginPath();g.arc(0,sh,tank?5.2:4.2,0,Math.PI);g.fill();
+  g.strokeStyle=shade(base,-.15);g.lineWidth=1;g.beginPath();g.arc(0,sh,tank?5.2:4.2,0,Math.PI);g.stroke();}
+ if(T==='blazer'||T==='cardigan'){g.fillStyle=W2;g.beginPath();g.moveTo(-3.8,sh+1.5);g.lineTo(3.8,sh+1.5);g.lineTo(2.8,tb);g.lineTo(-2.8,tb);g.closePath();g.fill();
+  g.fillStyle='#f6d5c0';g.beginPath();g.arc(0,sh,3.6,0,Math.PI);g.fill();
+  if(T==='blazer'){g.fillStyle=shade(tc,-.25);for(const m of[1,-1]){g.beginPath();g.moveTo(m*4.4,sh-.2);g.lineTo(m*2.6,sh+11);g.lineTo(m*6.4,sh+5.5);g.closePath();g.fill();}g.fillStyle=shade(tc,-.35);g.beginPath();g.arc(-3.4,hip-6,.9,0,TAU);g.arc(-3.4,hip-2.5,.9,0,TAU);g.fill();}
+  else{g.fillStyle=shade(tc,.45);for(let y=sh+5;y<tb-2;y+=4){g.beginPath();g.arc(-3.6,y,.75,0,TAU);g.fill();}}}
+ if(T==='blouse'||T==='flannel'){g.fillStyle=T==='blouse'?shade(tc,.4):shade(tc,-.2);for(const m of[1,-1]){g.beginPath();g.moveTo(m*.3,sh+3.6);g.lineTo(m*4.8,sh-.6);g.lineTo(m*5.6,sh+3);g.closePath();g.fill();}
+  g.fillStyle=T==='blouse'?'#ffffff':shade(tc,-.4);for(let y=sh+6;y<tb-1;y+=4){g.beginPath();g.arc(0,y,.7,0,TAU);g.fill();}}
+ if(T==='hoodie'){g.fillStyle=shade(tc,-.18);g.beginPath();g.ellipse(0,sh-.4,9,3.6,0,0,TAU);g.fill();g.fillStyle=shade(tc,-.3);g.beginPath();g.ellipse(0,sh+.4,5,2,0,0,TAU);g.fill();
+  g.strokeStyle=W2;g.lineWidth=.7;g.beginPath();g.moveTo(-2,sh+1.4);g.lineTo(-2.4,sh+9);g.moveTo(2,sh+1.4);g.lineTo(2.4,sh+9);g.stroke();
+  g.fillStyle=shade(tc,-.12);g.beginPath();g.roundRect(-6.5,hip-8.5,13,5.5,2);g.fill();}
+ if(T==='jersey'){g.fillStyle=W2;g.font='bold 9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('18',0,sh+13);g.fillStyle=shade(tc,-.3);g.fillRect(-11.8,tb-2.4,23.6,1.4);}
  if(wave==null){
  /* bare arms with short sleeves, hands clasped in front */
  for(const m of[1,-1]){g.fillStyle=m>0?sk:sk2;g.beginPath();g.moveTo(m*11,sh+1);g.quadraticCurveTo(m*14.5,sh+15,m*3.5,sh+21);g.lineTo(m*1.5,sh+18);g.quadraticCurveTo(m*8.5,sh+13,m*8,sh+3);g.closePath();g.fill();
-  if(!tank){g.fillStyle=m>0?ts:tc;g.beginPath();g.moveTo(m*10.5,sh-.5);g.quadraticCurveTo(m*14.6,sh+3,m*14.3,sh+8.5);g.lineTo(m*8.7,sh+8.5);g.lineTo(m*8,sh+1);g.closePath();g.fill();}}
+  if(!tank){g.fillStyle=m>0?ts:base;g.beginPath();g.moveTo(m*10.5,sh-.5);g.quadraticCurveTo(m*14.6,sh+3,m*14.3,sh+8.5);g.lineTo(m*8.7,sh+8.5);g.lineTo(m*8,sh+1);g.closePath();g.fill();}}
  g.fillStyle='#f3c9b0';g.beginPath();g.arc(0,sh+19.5,3.1,0,TAU);g.fill();
  }else{
   /* waving: her left arm hangs at her side, her right arm is up and waving */
@@ -302,7 +323,7 @@ function drawMom(g,step,c,blow,wave,K=LOOK.mom){
   const ex=16,ey=sh-3,hx=ex+Math.sin(wave)*5,hy=ey-10+Math.abs(Math.sin(wave))*1.5;
   g.strokeStyle=sk;g.beginPath();g.moveTo(10,sh+3);g.lineTo(ex,ey);g.lineTo(hx,hy);g.stroke();
   g.fillStyle='#f3c9b0';g.beginPath();g.arc(hx,hy-1,2.9,0,TAU);g.fill();g.fillStyle='#eab89c';for(let i=-1;i<=1;i++)g.fillRect(hx+i*1.5-.4,hy-4.6,.8,1.8);
-  if(!tank)for(const m of[1,-1]){g.fillStyle=m>0?ts:tc;g.beginPath();g.moveTo(m*10.5,sh-.5);g.quadraticCurveTo(m*14.6,sh+3,m*14.3,sh+8.5);g.lineTo(m*8.7,sh+8.5);g.lineTo(m*8,sh+1);g.closePath();g.fill();}
+  if(!tank)for(const m of[1,-1]){g.fillStyle=m>0?ts:base;g.beginPath();g.moveTo(m*10.5,sh-.5);g.quadraticCurveTo(m*14.6,sh+3,m*14.3,sh+8.5);g.lineTo(m*8.7,sh+8.5);g.lineTo(m*8,sh+1);g.closePath();g.fill();}
  }
  if(K.acc==='purse'){g.strokeStyle=shade(ac,-.3);g.lineWidth=.9;g.beginPath();g.moveTo(-8,sh+.5);g.lineTo(9.5,hip-5);g.stroke();g.fillStyle=ac;g.beginPath();g.roundRect(6,hip-7,8,6.5,1.6);g.fill();g.fillStyle=shade(ac,-.2);g.beginPath();g.roundRect(6,hip-7,8,2.6,[1.6,1.6,0,0]);g.fill();g.fillStyle='#ffd36b';g.fillRect(9.4,hip-5,1.2,1.2);}
  if(K.acc==='pearls')pearls(g,ac,-4.6,4.6,sh+.6,3.2,.9);
@@ -1263,6 +1284,7 @@ const CXLIST=[
 const CXTABS=['Pests','Gifts','Treats & friends'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.27','Dec 14, 2026',"More tops for Mommy",['Eight new tops for Mommy in Dress up: blouse, hoodie, cardigan, blazer, flannel shirt, a number 18 jersey, a dress and overalls.','The dress and the overalls are one piece, so they replace her bottoms while she wears them.','Sweaters, hoodies, cardigans, blazers and flannels have long sleeves in the same colour.']],
  ['1.26','Dec 14, 2026','Dress up colours on the TV',['On the TV remote, down now steps from an item to its colour, then on to the next item, so every colour can be reached. Left and right change whichever one is highlighted.']],
  ['1.25','Dec 14, 2026','Dress up on phones',['Dress up fits phone screens: the preview sits above the choices, so every item and colour can be tapped.','Tap the right side of a row for the next choice, or the left side to go back one.']],
  ['1.24','Dec 14, 2026','Dress up',['A Dress up button on the main menu: change Sir Beano, Lady Goose and Mommy\'s head, body and accessory, each in any colour.','Sir Beano can wear a crown, party hat, wizard hat, cap, top hat or flower, a sweater, scarf or bandana, and sunglasses, a bow tie, a medal or a necklace.','Lady Goose gets a tiara, flower crown, beret and more, a tutu, and heart-shaped glasses.','Mommy can pick a sun hat, cap, headband, flower clip or tiara, a t-shirt, tank top or sweater, shorts, a skirt or jeans, sneakers or boots, and sunglasses, a necklace or a purse.','Outfits show everywhere: in the yard, on the menu lawn, in HD-2D and in the Bestiary. Reset puts a character back in their classic look.']],
@@ -1300,7 +1322,8 @@ function dressUp(ch,focusTab){state='dress';HP.mode='play';if(ch)WD.ch=ch;const 
 function wdLabels(){const L=LOOK[WD.ch];
  panel.querySelectorAll('.wdo').forEach(b=>{const sl=b.dataset.s,opts=WARD[WD.ch].slots.find(q=>q[0]===sl)[2];
   if(b.dataset.k==='o')b.querySelector('b').textContent=`‹ ${(opts.find(q=>q[0]===L[sl])||opts[0])[1]} ›`;
-  else{const c=L[sl+'C'];b.querySelector('b').textContent=`‹ ${PAL[c][0]} ›`;b.querySelector('.sw').style.background=PAL[c][1];b.classList.toggle('off',L[sl]==='none');}});}
+  else{const c=L[sl+'C'];b.querySelector('b').textContent=`‹ ${PAL[c][0]} ›`;b.querySelector('.sw').style.background=PAL[c][1];b.classList.toggle('off',L[sl]==='none');}
+  if(WD.ch==='mom'&&sl==='bottom'&&ONEPIECE.has(L.top)){b.classList.add('off');if(b.dataset.k==='o')b.querySelector('b').textContent='‹ Under the '+(L.top==='dress'?'dress':'overalls')+' ›';}});}
 function wdCycle(b,d){const L=LOOK[WD.ch],sl=b.dataset.s;
  if(b.dataset.k==='o'){const opts=WARD[WD.ch].slots.find(q=>q[0]===sl)[2],i=opts.findIndex(q=>q[0]===L[sl]);L[sl]=opts[(i+d+opts.length)%opts.length][0];}
  else{const i=PALK.indexOf(L[sl+'C']);L[sl+'C']=PALK[(i+d+PALK.length)%PALK.length];}

@@ -46,7 +46,7 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
 - Outfits: `WARD` lists each character's slots (head, body or top/bottom/shoes, accessory) and options, `PAL` the colours,
   `LOOK` the current choice. `drawBeano`, `drawLucy` and `drawMom` take the look as a last argument (default `LOOK.*`) and
   share `hat()`, `glasses()`, `bowtie()`, `medal()` and `pearls()`. After a change, `lookApply()` saves and redraws the cached
-  sprites (`SPR.beano/lucy/mom/hero`) and the HD-2D bakes (`hdPups()`). On Dress up, left/right change a row (`wdNav`).
+  sprites (`SPR.beano/lucy/mom/hero`) and the HD-2D bakes (`hdPups()`). On Dress up, left/right change a row (`wdNav`). Mommy's tops in `ONEPIECE` (dress, overalls) hide her bottoms, and `LONGSLEEVE` tops colour her arms.
 - Lady Goose's tantrums: patience `P.pat` drains in `gooseTick`; `gooseWarn` → `gooseFight` (types in `TANTRUMS`) →
   `gooseEnd` (the roar), or `gooseCalm` when Beano stands still beside her or Mommy arrives. Tantrums are never lethal.
 - Characters drawn from the owner's family: Beano, Lady Goose and "Mommy" (the owner's wife, who comes in at low
