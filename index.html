@@ -113,7 +113,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.14';
+const GAME_VERSION='1.15';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -319,6 +319,10 @@ const SONGS={
  main:song({bpm:128,wave:'square',
   lead:'D5 B4 G4 B4 D5 - G5 - | E5 D5 C5 E5 G5 - E5 - | F#5 E5 D5 C5 A4 - D5 - | B4 C5 D5 B4 G4 - . . | G5 F#5 E5 B4 E5 - G5 - | E5 D5 C5 G4 C5 - E5 - | D5 E5 F#5 A5 G5 F#5 E5 F#5 | G5 - D5 - B4 - G4 .',
   bass:['G2','C3','D3','G2','E2','C3','D3','G2'],chords:['G3 B3 D4','C4 E4 G4','D4 F#4 A4','G3 B3 D4','E4 G4 B4','C4 E4 G4','D4 F#4 A4','G3 B3 D4']}),
+ /* a soft lullaby for the splash and main menu */
+ cozy:song({bpm:76,wave:'triangle',
+  lead:'A4 - C5 - F5 - E5 C5 | D5 - - F5 E5 - D5 - | D5 - C5 - A#4 - A4 - | G4 - - - . . C5 . | A4 - C5 - F5 - G5 A5 | G5 - E5 - C5 - - . | D5 - F5 - E5 - D5 C5 | F5 - - - - - . .',
+  bass:['F2','D2','A#1','C2','F2','A1','A#1','F2'],chords:['F3 A3 C4','D3 F3 A3','A#2 D3 F3','C3 E3 G3','F3 A3 C4','A2 C3 E3','A#2 D3 F3','F3 A3 C4']}),
  boss:song({bpm:152,wave:'sawtooth',
   lead:'E5 . E5 G5 F#5 E5 D5 B4 | C5 . C5 E5 D5 C5 B4 A4 | D5 . D5 F#5 E5 D5 C5 A4 | B4 D#5 F#5 B5 A5 - F#5 -',
   bass:['E2','C2','D2','B1'],chords:['E4 G4 B4','C4 E4 G4','D4 F#4 A4','B3 D#4 F#4']})
@@ -326,15 +330,23 @@ const SONGS={
 const mus={on:false,song:null,step:0,next:0};
 function musicTick(){
  if(!ac||ac.state!=='running')return;
- const target=!opt.music||state==='over'||state==='menu'||state==='splash'?0:state==='pause'||state==='quit'?.1:state==='level'?.18:.3;
+ const cozy=state==='splash'||state==='menu';
+ const target=!opt.music||state==='over'?0:cozy?.24:state==='pause'||state==='quit'?.1:state==='level'?.18:.3;
  musBus.gain.setTargetAtTime(target,ac.currentTime,.2);
  if(!target){mus.on=false;return;}
  if(!mus.on){mus.on=true;mus.next=ac.currentTime+.08;mus.step=0;mus.song=null;}
- const want=SONGS[G.bossOn&&!G.bossOn.dead?'boss':'main'];
+ const want=SONGS[cozy?'cozy':G.bossOn&&!G.bossOn.dead?'boss':'main'];
  if(!mus.song)mus.song=want;
+ if((mus.song===SONGS.cozy)!==cozy){mus.song=want;mus.step=0;mus.next=Math.max(mus.next,ac.currentTime+.05);}
  while(mus.next<ac.currentTime+.2){
   if(mus.step%16===0&&mus.song!==want){mus.song=want;mus.step=0;}
   const S=mus.song,st=mus.step%S.steps,bar=st>>4,s16=st&15,t=mus.next,dur=60/S.bpm/4,boss=S===SONGS.boss,M=musBus;
+  if(S===SONGS.cozy){const ev=!(s16&1)&&S.lead[bar*8+(s16>>1)],ch=S.chords[bar];
+   if(ev)voice(M,t,{type:'triangle',f:ev.f,d:ev.len*dur*2*1.15,v:.06,ff:1500,att:.04,vib:4,vd:2});
+   if(s16===0||s16===8)voice(M,t,{type:'sine',f:S.bass[bar],d:dur*7.5,v:.12,att:.03});
+   if(!(s16&1)){const n=ch[[0,1,2,1][(s16>>1)%4]]*2;voice(M,t,{type:'sine',f:n,d:dur*3,v:.026,att:.01});voice(M,t,{type:'sine',f:n*2,d:dur*1.5,v:.008,att:.01});}
+   if(s16===0)for(const f of ch)voice(M,t,{type:'sine',f,d:dur*16,v:.014,att:.5});
+   mus.step++;mus.next+=dur;continue;}
   if(!(s16&1)){const ev=S.lead[bar*8+(s16>>1)];if(ev)voice(M,t,{type:S.wave,f:ev.f,d:ev.len*dur*2*.9,v:.07,ff:boss?2000:2800,att:.01,vib:5,vd:3});}
   const root=S.bass[bar];
   if(boss){if(!(s16&1))voice(M,t,{type:'sawtooth',f:root*(s16&2?2:1),d:dur*1.8,v:.12,ff:420});}
@@ -737,9 +749,14 @@ const HPBITS={
    if(u>t1&&hpOnce('n'+i))hpSay('nom!',who.x+8,who===B?10:16,.9);}
   if(u>.72&&hpOnce('g')){hpSay('good catches!',M.x,8,1.3,'#ff9fcb');hpHeart(B.x,22);hpHeart(L.x,26);}
   if(u>.7&&u<.84){B.wav=Math.sin(bt*16)*5;B.h=Math.abs(Math.sin(bt*7))*3;L.h=Math.abs(Math.sin(bt*8+1))*3;}}},
+ standWave:{dur:()=>7,f(u,bt,B,L){const up=hpPh(u,.08,.18)*(1-hpPh(u,.82,.92));
+  B.px=-6;B.py=13;B.r=-.8*up+Math.sin(bt*2.4)*.05*up;B.bat=up>.6?bt*11:null;B.wav=Math.sin(bt*12)*4*up;B.h=up>.6?Math.abs(Math.sin(bt*5.5))*1.5:0;
+  if(up>.6&&hpOnce('hi'))hpSay('hi hi hi!',B.x+12,9,1.4);if(u>.5&&hpOnce('hi2'))hpSay('hello!',B.x+14,9,1.2);
+  if(u>.14&&u<.86){const a=TAU*2*hpPh(u,.14,.86),s=Math.sin(a);L.x=HP.BX-36*Math.cos(a);L.f=s>=0?1:-1;L.z=s>0?-1:1;L.k=s>0?.92:1.03;L.dy=s>0?-3:2;L.h=Math.abs(Math.sin(bt*9))*9;L.st=bt*10;
+   if(hpOnce('y'))hpSay('yay!',L.x,18,1.1,'#ff9fcb');if(u>.45&&hpOnce('h'))hpHeart(HP.BX,20);if(u>.7&&hpOnce('h2'))hpHeart(L.x,24);}}},
  hop:{dur:()=>1.8,f(u,bt,B,L){B.h=Math.abs(Math.sin(u*Math.PI*2))*10;L.h=Math.abs(Math.sin(u*Math.PI*2+.6))*12;B.wav=Math.sin(bt*16)*5;if(hpOnce('h')){hpHeart(B.x,22);hpHeart(L.x,26);}}}
 };
-const HPPLAY=['zoomies','tug','fetch','bow','spin','roll','sneeze','butterfly','squirrel','piggyback'],HPMOM=['momKiss','momFetch','momParade','momDance','momRubs','momTreats'];
+const HPPLAY=['zoomies','tug','fetch','bow','spin','roll','sneeze','butterfly','squirrel','piggyback','standWave'],HPMOM=['momKiss','momFetch','momParade','momDance','momRubs','momTreats'];
 function hpFly(g,x,y,t){const s=Math.abs(Math.sin(t*22))*.75+.25;g.save();g.translate(x,y);
  g.fillStyle='#ffd36b';g.beginPath();g.ellipse(-2.3*s,-1.4,2.4*s,2,-.3,0,TAU);g.ellipse(2.3*s,-1.4,2.4*s,2,.3,0,TAU);g.fill();
  g.fillStyle='#ff9fcb';g.beginPath();g.ellipse(-1.7*s,1.3,1.6*s,1.3,.3,0,TAU);g.ellipse(1.7*s,1.3,1.6*s,1.3,-.3,0,TAU);g.fill();
@@ -753,8 +770,10 @@ function hpPet(){if(HP.still)return;if(HP.mode==='nap'){if(HP.bit!=='stir')hpNex
 function hpPup(g,p,isB){const fo=isB?15:10.5,pv=isB?-2:-4,k=p.k||1;
  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(p.x,HP.GY+(p.dy||0)*.5,(isB?17:12)*k*(1-Math.min(.5,p.h/40)),2.4*k,0,0,TAU);g.fill();
  if(p.dust)for(let i=0;i<3;i++){const ph=(HP.t*5+i/3)%1;g.fillStyle=`rgba(200,210,190,${.35*(1-ph)})`;g.beginPath();g.arc(p.x-p.f*(9+ph*10),HP.GY-1-ph*4+(p.dy||0),1.5+ph*2.5,0,TAU);g.fill();}
- g.save();g.translate(p.x,HP.GY-p.h+(p.dy||0));g.scale(p.f*(p.sx||1)*k,(p.sy||1)*k);g.translate(0,-fo+pv);g.rotate(p.r||0);g.translate(0,-pv);
+ g.save();g.translate(p.x,HP.GY-p.h+(p.dy||0));g.scale(p.f*(p.sx||1)*k,(p.sy||1)*k);const px=p.px||0,py=p.py==null?pv:p.py;g.translate(px,-fo+py);g.rotate(p.r||0);g.translate(-px,-py);
  if(isB)drawBeano(g,p.st||0,p.bob||0,p.wav||0);else drawLucy(g,p.st||0,p.bob||0);
+ if(p.bat!=null)for(const [ph,o] of[[Math.PI,2.6],[0,-2.6]]){const e=(Math.sin(p.bat+ph)+1)/2,L0=6+e*9,bx=9+o*-.72,by=6+o*.7;
+  fluff(g,bx+.7*L0*.5,by+.72*L0*.5,3);fluff(g,bx+.7*L0,by+.72*L0,3.7);}
  if(p.wave!=null){const w=p.wave,sx=isB?11:6,sy=isB?7:2,ex=isB?25:19.5,ey=(isB?6:0)-Math.abs(Math.sin(w))*5,r=isB?3.6:2.7;
   for(let i=0;i<=3;i++){const t=i/3;fluff(g,hpL(sx,ex,t),hpL(sy,ey,t)+(p.bob||0),r*(i===3?1.1:.85));}}
  if(p.zz)for(const [x,y,r] of isB?[[14,-7,1.9]]:[[10.4,-8.2,1.7],[14.4,-8.6,1.45]]){g.fillStyle='#fdfbf6';g.beginPath();g.arc(x,y+(p.bob||0),r,0,TAU);g.fill();g.strokeStyle='#1a1410';g.lineWidth=.7;g.lineCap='round';g.beginPath();g.arc(x,y+(p.bob||0)-.6,r*.75,Math.PI*.2,Math.PI*.8);g.stroke();}
@@ -820,7 +839,8 @@ function drawDox(wag){const g=DOX.getContext('2d');g.setTransform(1,0,0,1,0,0);g
  for(let i=3;i<o.length;i+=4)if(o[i])o[i]=255;
  g.putImageData(new ImageData(o,W,H),0,0);}
 const SP={t:0,fx:[]};
-function splash(){state='splash';SP.t=0;SP.fx=[];
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!ac||ac.state!=='running')initAudio();},true));
+function splash(){state='splash';SP.t=0;SP.fx=[];initAudio();
  show(`<div class="splashscr"><canvas class="doxcv" id="doxcv" width="64" height="40" role="img" aria-label="Doodle Ranch logo: a reddish-brown dachshund in a straw hat"></canvas><h2 class="studio">A Doodle Ranch Production</h2><p class="dedic">For my loving wife; you're the hero in all of our stories.<span>— mb</span></p><canvas class="herocv" id="wavecv" role="img" aria-label="Lady Goose, Mommy and Sir Beano waving hello"></canvas><button class="btn" id="cont">${TV?'Press OK to continue':'Click to continue'}</button></div>`);
  document.getElementById('cont').onclick=e=>{e.stopPropagation();leaveSplash();};}
 function leaveSplash(){if(state==='splash')startMenu();}
