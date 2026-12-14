@@ -15,7 +15,8 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
 
 1. Edit `index.html`.
 2. Bump `GAME_VERSION` near the top of the script (e.g. 1.7 → 1.8). The main menu shows it, with "online" or
-   "offline copy" in the app, so the owner can tell the update arrived.
+   "offline copy" in the app, so the owner can tell the update arrived. Add a matching entry at the top of `CHANGES`
+   (the in-game Changelog): version, date, a short title and a few plain-language bullets.
 3. Check it: syntax-check the extracted `<script>` with `node --check`, then play it headless with Playwright
    (Chromium is preinstalled). Try the TV flow too (`index.html#tv`): Enter starts, arrows move, Enter pauses,
    and arrows plus Enter work every menu.
@@ -28,7 +29,7 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
   Sprites are drawn in code. The pause-screen portrait (`SPLASH`) is an embedded base64 PNG.
 - Main pieces: `TYPES` (enemies), `UP` (weapons and passives), `P` (player and Goose state), `G` (run state),
   `newGame()`, `update(dt)`, `draw()`. Menus go through `show(html)`, `startMenu()`, `pause()`, `levelUp()` and `end()`.
-- Game states: `splash` (the opening dedication), `menu`, `codex` (the Bestiary), `play`, `level`, `pause`, `quit` (the leave-run confirmation) and `over`. `AUTO` is true during Spectate, when the computer plays and nothing is saved or unlocked.
+- Game states: `splash` (the opening dedication), `menu`, `codex` (the Bestiary), `notes` (the Changelog, `changelog()`), `play`, `level`, `pause`, `quit` (the leave-run confirmation) and `over`. `AUTO` is true during Spectate, when the computer plays and nothing is saved or unlocked.
 - Input must keep working with keyboard, touch, gamepad and the TV remote D-pad. The app bridge calls
   `tvButton`, `tvStick`, `tvBack`, `tvPause` and `sbIdle`: keep those names and what they return.
 - Saves go through `store`, which uses the app's `window.SirBeanoApp` when present and `localStorage` otherwise.

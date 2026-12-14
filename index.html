@@ -44,6 +44,11 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 .cxdet>img,.cxdet>svg{width:76px;height:76px;object-fit:contain;grid-row:span 3}.cxdet.locked>img,.cxdet.locked>svg{filter:brightness(0);opacity:.5}
 .cxdet h3{font:600 26px/1 'Grenze Gotisch',serif;color:var(--gold);margin:0}.cxdet h3 small{font:700 13px 'Alegreya Sans',sans-serif;color:var(--mute);margin-left:8px;letter-spacing:.04em;text-transform:uppercase}
 .panel .cxdet p{margin:0;max-width:none;font-size:15px;line-height:1.4}
+.clgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:0 0 10px}
+.clv{justify-content:center;text-align:center;min-height:36px;padding:2px 6px;font-size:15px}
+.cldet{display:block;text-align:left;background:#16291fcc;border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:150px;margin:0 0 12px}
+.cldet h3{font:600 26px/1 'Grenze Gotisch',serif;color:var(--gold);margin:0 0 6px}.cldet h3 small{font:700 13px 'Alegreya Sans',sans-serif;color:var(--mute);margin-left:10px;letter-spacing:.04em;text-transform:uppercase}
+.cldet ul{margin:0;padding-left:20px}.cldet li{font-size:15px;line-height:1.38;margin:0 0 3px}
 .cxstats{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--mute)}.cxstats b{color:var(--ink)}
 .herocv{width:300px;max-width:100%;aspect-ratio:300/116;display:block;margin:0 auto 2px;cursor:pointer;touch-action:manipulation}
 .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin:0 0 18px;font-size:17px}
@@ -126,7 +131,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.22';
+const GAME_VERSION='1.23';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -373,7 +378,7 @@ const SONGS={
 const mus={on:false,song:null,step:0,next:0};
 function musicTick(){
  if(!ac||ac.state!=='running')return;
- const cozy=state==='splash'||state==='menu'||state==='codex';
+ const cozy=state==='splash'||state==='menu'||state==='codex'||state==='notes';
  const target=!opt.music||state==='over'?0:cozy?.24:state==='pause'||state==='quit'?.16:state==='level'?.18:.3;
  musBus.gain.setTargetAtTime(target,ac.currentTime,.2);
  if(!target){mus.on=false;return;}
@@ -1158,6 +1163,32 @@ const CXLIST=[
   {id:'t:bacon',name:'Bacon',kind:'Treat',img:()=>cxImg(SPR.bacon),lore:'Sizzling, rare and much loved. It restores 25 health, and Bath Time always drops a strip.',how:'Pick one up to learn more.',stats:n=>[['Heals','25 health'],['Found','1 in 80 pests'],['Collected',n]]}]
 ];
 const CXTABS=['Pests','Gifts','Treats & friends'];
+/* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
+const CHANGES=[
+ ['1.23','Dec 14, 2026','The changelog',['A Changelog button on the main menu lists every version, newest first. Pick one to read what changed.']],
+ ['1.22','Dec 14, 2026','Faster HD-2D',['HD-2D draws the yard at a lower resolution and stretches it to fit, so it runs much more smoothly on the TV.','If the TV still struggles, HD-2D steps down to "lighter" and then "lightest" quality before switching back to Classic, and remembers what worked.','The pause screen shows how many frames a second the game is running at.']],
+ ['1.21','Dec 14, 2026','HD-2D graphics',['A new Graphics setting on the main menu and pause screen: Classic (the usual look) or HD-2D.','HD-2D shows the yard from a tilted angle, with pixel-art pups, pests and Mommy, moonlight shadows, warm garden lamps and glowing fireflies.','The night slowly lightens toward breakfast.']],
+ ['1.20','Dec 14, 2026',"Lady Goose's tantrums",["Lady Goose has a patience meter in the corner. It drains when she's hungry, when Beano runs her around, or when pests bite her.","When it runs out she throws a tantrum: a pounce, the zoomies, a sit-in, stealing the ball, or a yapping fit. Tantrums never end a run.","Stand still beside her while she grumbles to calm her down. Mommy can calm her too.","Three new gifts: Chew toy, Puppy training and Little terror."]],
+ ['1.19','Dec 14, 2026','New pests and a dance party',['Three new pests: the zigzagging mosquito, the dashing masked raccoon, and the skunk, whose stink clouds a big bark clears away.','Pausing starts a dance party: every pest bounces to the beat under coloured lights, and Mommy and the pups dance on the pause lawn.','The Bestiary now says Bichon Frisé.']],
+ ['1.18','Dec 14, 2026','Titles and a memorial',['Sir Beano is the Knight of the Courtyard and Lady Goose is the Lady of the Lawn.','The opening dedication ends with "In loving memory of Vinnie, Jasper and Tucker".']],
+ ['1.17','Dec 14, 2026','The Bestiary',['A Bestiary on the main menu with three tabs: Pests, Gifts, and Treats & friends.','Each entry starts as a ??? silhouette and unlocks the first time you meet it, with a little story and your own counts.']],
+ ['1.16','Dec 14, 2026','Game over wording',['The game over screen now names Sir Beano and Lady Goose.']],
+ ['1.15','Dec 14, 2026','A cozy lullaby',['A soft original lullaby plays on the opening screen and the main menu, then hands over to the game music.','New lawn animation: Sir Beano stands on his hind legs and waves while Lady Goose hops around him.']],
+ ['1.14','Dec 14, 2026','Spectate',['A Spectate button: the computer plays while you watch, and nothing is saved.','New lawn animations: a butterfly that lands on Beano\'s helmet, a squirrel barked off the lawn, a piggyback ride, and Mommy tossing treats.','The pause screen names Sir Beano and Lady Goose.']],
+ ['1.13','Dec 14, 2026','Opening screen',['A Doodle Ranch Production: a wagging pixel-art dachshund in a straw hat, then the dedication with Lady Goose, Mommy and Sir Beano waving.']],
+ ['1.12','Dec 13, 2026',"Mommy's new outfit",['Mommy now wears light denim shorts, a cropped pink t-shirt and white sneakers.']],
+ ['1.11','Dec 13, 2026','Mommy comes to play',['Mommy visits the menu and pause lawn: she blows kisses, plays fetch, leads a parade, dances and gives Lady Goose belly rubs.']],
+ ['1.10','Dec 13, 2026','Fits the TV',['The menus fit the TV screen, and the remote keeps the chosen button in view.']],
+ ['1.9','Dec 13, 2026','Game over animations',['After a win the pups eat breakfast from a bowl. After a loss they nap on the doormat, dreaming.']],
+ ['1.8','Dec 13, 2026','A playful main menu',['The main menu is a little lawn where the pups play: zoomies, tug-of-war, fetch, pounces, tail chasing, belly rolls and a big sneeze.','Tap them to make them hop with hearts.']],
+ ['1.7','Dec 13, 2026','The first version on the TV',['Sir Beano and Lady Goose defend the backyard for ten minutes until breakfast, with gifts to pick at every level and Bath Time as the boss.','Mommy comes with kisses when the pups are low on health.','Plays on the TV with the remote, and works offline too.']]];
+function changelog(){state='notes';HP.mode='play';
+ show(`<h2>Changelog</h2><div class="clgrid">${CHANGES.map(([v],i)=>`<button class="cxe clv" data-i="${i}">${v}</button>`).join('')}</div><div class="cldet" id="cldet"></div><button class="btn ghost" id="clback">Back to the menu</button>`);
+ panel.querySelectorAll('.clv').forEach(b=>{const f=()=>clShow(+b.dataset.i);b.onfocus=f;b.onmouseenter=f;b.onclick=f;});
+ document.getElementById('clback').onclick=startMenu;const first=panel.querySelector('.clv');if(first)first.focus({preventScroll:true});clShow(0);}
+function clShow(i){const c=CHANGES[i],d=document.getElementById('cldet');if(!c||!d)return;
+ panel.querySelectorAll('.clv').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
+ d.innerHTML=`<h3>Version ${c[0]}: ${c[2]}<small>${c[1]}</small></h3><ul>${c[3].map(t=>`<li>${t}</li>`).join('')}</ul>`;}
 const cxHas=e=>e.always||CX.seen[e.id];
 function codex(tab){state='codex';HP.mode='play';CX.tab=tab;const L=CXLIST[tab];
  show(`<h2>Bestiary</h2><div class="cxtabs">${CXTABS.map((t,i)=>`<button class="opt cxtab" data-t="${i}" aria-pressed="${i===tab}">${t} · ${CXLIST[i].filter(cxHas).length}/${CXLIST[i].length}</button>`).join('')}</div>
@@ -1217,8 +1248,8 @@ function splashTick(dt){SP.t+=dt;const t=SP.t;
  if(Math.random()<dt*1.2)SP.fx.push({x:rnd(30,140),y:50,vy:-14,life:1.6});
  SP.fx=SP.fx.filter(f=>(f.life-=dt)>0);for(const f of SP.fx){f.y+=f.vy*dt;g.globalAlpha=Math.min(1,f.life);drawHeart(g,f.x+Math.sin(f.life*4)*2,f.y,2.6);}g.globalAlpha=1;}
 function startMenu(){state='menu';AUTO=false;HP.mode='play';const best=+store.get('sb-best')||0;
- show(`${heroPlay}<h2>Sir Beano</h2><p>Night falls on the backyard and the pests come creeping. Sir Beano, bravest bichon of the household, and Lady Goose the maltese, small but fearless, must hold the lawn for ten minutes until breakfast. Their weapons fire on their own; you choose where they stand and what they learn. They share one health bar, so keep Lady Goose out of trouble too. And watch her face in the corner: Lady Goose is a puppy, and puppies have tantrums. When she grumbles, stand still beside her to calm her down, and keep her fed with treats.</p>${best?`<div class="stats"><span><b>${fmt(best)}</b>longest watch</span></div>`:''}<div class="pzb"><button class="btn" id="go">Defend the yard</button><button class="btn ghost" id="watch" title="The computer plays while you watch. Nothing is saved.">Spectate</button><button class="btn ghost" id="codex">Bestiary</button></div>${optHtml()}<div class="key">${TV?'Arrows or stick to move · OK or A to choose · OK, Start or Back to pause':'WASD or arrows to move · drag on touch screens · controllers work too · P or Esc to pause'}</div><div class="ver">Version ${GAME_VERSION}${APP?(location.protocol==='file:'?' · offline copy':' · online'):''}</div>`);
- document.getElementById('go').onclick=begin;document.getElementById('watch').onclick=watch;document.getElementById('codex').onclick=()=>codex(0);bindOpts();}
+ show(`${heroPlay}<h2>Sir Beano</h2><p>Night falls on the backyard and the pests come creeping. Sir Beano, bravest bichon of the household, and Lady Goose the maltese, small but fearless, must hold the lawn for ten minutes until breakfast. Their weapons fire on their own; you choose where they stand and what they learn. They share one health bar, so keep Lady Goose out of trouble too. And watch her face in the corner: Lady Goose is a puppy, and puppies have tantrums. When she grumbles, stand still beside her to calm her down, and keep her fed with treats.</p>${best?`<div class="stats"><span><b>${fmt(best)}</b>longest watch</span></div>`:''}<div class="pzb"><button class="btn" id="go">Defend the yard</button><button class="btn ghost" id="watch" title="The computer plays while you watch. Nothing is saved.">Spectate</button><button class="btn ghost" id="codex">Bestiary</button><button class="btn ghost" id="notes">Changelog</button></div>${optHtml()}<div class="key">${TV?'Arrows or stick to move · OK or A to choose · OK, Start or Back to pause':'WASD or arrows to move · drag on touch screens · controllers work too · P or Esc to pause'}</div><div class="ver">Version ${GAME_VERSION}${APP?(location.protocol==='file:'?' · offline copy':' · online'):''}</div>`);
+ document.getElementById('go').onclick=begin;document.getElementById('watch').onclick=watch;document.getElementById('codex').onclick=()=>codex(0);document.getElementById('notes').onclick=changelog;bindOpts();}
 function options(){
  const owned=Object.keys(G.lv),pool=[];
  for(const k in UP){const u=UP[k],l=u.w?(G.lv[k]||0):(G.pas[k]||0);if(l>=u.max)continue;if(u.w&&!G.lv[k]&&owned.length>=4)continue;pool.push(k);}
@@ -1262,7 +1293,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();
   if((k==='enter'||k===' ')&&!panel.contains(document.activeElement)){e.preventDefault();pressA();return;}
   if(state==='pause'&&PAUSEKEYS.includes(k)&&k!=='enter'){e.preventDefault();resume();return;}
   if(state==='quit'&&PAUSEKEYS.includes(k)&&k!=='enter'){e.preventDefault();state='play';pause();return;}
-  if(state==='codex'&&(k==='escape'||k==='backspace'||k==='goback'||k==='browserback')){e.preventDefault();startMenu();return;}
+  if((state==='codex'||state==='notes')&&(k==='escape'||k==='backspace'||k==='goback'||k==='browserback')){e.preventDefault();startMenu();return;}
  }
  if([...ARROWS,' ','enter'].includes(k)&&state==='play')e.preventDefault();
  if(state==='play'&&PAUSEKEYS.includes(k)){e.preventDefault();if(!e.repeat)pause();return;}
@@ -1288,8 +1319,8 @@ window.tvButton=tvButton;
 window.tvStick=(x,y)=>{stickV.x=Math.abs(x)>.22?x:0;stickV.y=Math.abs(y)>.22?y:0;};
 window.tvPause=()=>{if(state==='play')pause();};
 /* The app asks this before refreshing to pick up an online update: only between runs. */
-window.sbIdle=()=>state==='splash'||state==='menu'||state==='over'||state==='codex';
-window.tvBack=()=>{if(state==='codex'){startMenu();return true;}if(state==='play'){pause();return true;}if(state==='pause'){resume();return true;}if(state==='quit'){state='play';pause();return true;}return state==='level';};
+window.sbIdle=()=>state==='splash'||state==='menu'||state==='over'||state==='codex'||state==='notes';
+window.tvBack=()=>{if(state==='codex'||state==='notes'){startMenu();return true;}if(state==='play'){pause();return true;}if(state==='pause'){resume();return true;}if(state==='quit'){state='play';pause();return true;}return state==='level';};
 function pollPad(){
  let x=stickV.x,y=stickV.y;
  const pads=!APP&&navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const p of pads||[])if(p&&p.connected){gp=p;break;}
