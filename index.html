@@ -40,6 +40,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 .dedic{font-style:italic;color:var(--ink)!important;font-size:18px}.dedic span{display:block;text-align:right;max-width:30ch;margin:2px auto 0;font-style:normal;color:var(--gold)}
 .splashscr .herocv{margin-bottom:12px}
 .panel p.memory{margin:16px auto 0;font-size:15px;font-style:italic;color:var(--mute);opacity:.6;letter-spacing:.02em}
+.panel .wdnext{margin:8px auto 0;max-width:70ch;font-size:14px;color:var(--mute);text-align:center}
 .cxtabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}
 .cxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:0 0 10px}
 .cxe{display:flex;align-items:center;gap:8px;font:700 14px 'Alegreya Sans',sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;min-height:44px;cursor:pointer;text-align:left;line-height:1.15}
@@ -144,7 +145,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.30';
+const GAME_VERSION='1.31';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -165,25 +166,52 @@ const SHADES=new Map();function shade(h,k){const key=h+k;let v=SHADES.get(key);i
 const WARD={
  beano:{name:'Sir Beano',slots:[['head','Head',[['helmet','Knight helmet'],['crown','Crown'],['party','Party hat'],['wizard','Wizard hat'],['cap','Baseball cap'],['tophat','Top hat'],['flower','Flower'],['none','Nothing']]],
   ['body','Body',[['cape','Cape'],['sweater','Sweater'],['scarf','Scarf'],['bandana','Bandana'],['none','Nothing']]],
-  ['acc','Accessory',[['shield','Shield badge'],['sun','Sunglasses'],['bowtie','Bow tie'],['medal','Medal'],['pearls','Necklace'],['none','Nothing']]]],
-  def:{head:'helmet',headC:'blue',body:'cape',bodyC:'blue',acc:'shield',accC:'gold'}},
+  ['acc','Accessory',[['shield','Shield badge'],['sun','Sunglasses'],['bowtie','Bow tie'],['medal','Medal'],['pearls','Necklace'],['none','Nothing']]],
+  ['trink','Trinket',[['none','Nothing'],['tag','Name tag'],['bell','Jingle bell'],['butterfly','Butterfly friend'],['balloon','Balloon'],['wings','Little wings'],['sparkles','Sparkles'],['halo','Golden halo']]]],
+  def:{head:'helmet',headC:'blue',body:'cape',bodyC:'blue',acc:'shield',accC:'gold',trink:'none',trinkC:'gold'}},
  lucy:{name:'Lady Goose',slots:[['head','Head',[['bow','Bow'],['tiara','Tiara'],['flowers','Flower crown'],['flower','Flower'],['party','Party hat'],['beret','Beret'],['crown','Crown'],['wizard','Wizard hat'],['none','Nothing']]],
   ['body','Body',[['none','Nothing'],['tutu','Tutu'],['sweater','Sweater'],['scarf','Scarf'],['cape','Cape']]],
-  ['acc','Accessory',[['none','Nothing'],['sun','Sunglasses'],['heart','Heart glasses'],['pearls','Necklace'],['bowtie','Bow tie'],['medal','Medal']]]],
-  def:{head:'bow',headC:'pink',body:'none',bodyC:'pink',acc:'none',accC:'white'}},
+  ['acc','Accessory',[['none','Nothing'],['sun','Sunglasses'],['heart','Heart glasses'],['pearls','Necklace'],['bowtie','Bow tie'],['medal','Medal']]],
+  ['trink','Trinket',[['none','Nothing'],['tag','Name tag'],['bell','Jingle bell'],['butterfly','Butterfly friend'],['balloon','Balloon'],['wings','Little wings'],['sparkles','Sparkles'],['halo','Golden halo']]]],
+  def:{head:'bow',headC:'pink',body:'none',bodyC:'pink',acc:'none',accC:'white',trink:'none',trinkC:'pink'}},
  mom:{name:'Mommy',slots:[['head','Head',[['none','Nothing'],['sunhat','Sun hat'],['cap','Baseball cap'],['headband','Headband'],['flower','Flower clip'],['tiara','Tiara']]],
   ['top','Top',[['tee','T-shirt'],['tank','Tank top'],['blouse','Blouse'],['sweater','Sweater'],['hoodie','Hoodie'],['cardigan','Cardigan'],['blazer','Blazer'],['flannel','Flannel shirt'],['jersey','Jersey'],['dress','Dress'],['overalls','Overalls']]],
   ['bottom','Bottoms',[['shorts','Shorts'],['skirt','Skirt'],['jeans','Jeans']]],
   ['shoes','Shoes',[['sneakers','Sneakers'],['boots','Boots']]],
-  ['acc','Accessory',[['none','Nothing'],['sun','Sunglasses'],['pearls','Necklace'],['purse','Purse']]]],
-  def:{head:'none',headC:'pink',top:'tee',topC:'blush',bottom:'shorts',bottomC:'denim',shoes:'sneakers',shoesC:'white',acc:'none',accC:'gold'}}};
+  ['acc','Accessory',[['none','Nothing'],['sun','Sunglasses'],['pearls','Necklace'],['purse','Purse']]],
+  ['trink','Trinket',[['none','Nothing'],['tag','Name tag'],['bell','Jingle bell'],['butterfly','Butterfly friend'],['balloon','Balloon'],['wings','Little wings'],['sparkles','Sparkles'],['halo','Golden halo']]]],
+  def:{head:'none',headC:'pink',top:'tee',topC:'blush',bottom:'shorts',bottomC:'denim',shoes:'sneakers',shoesC:'white',acc:'none',accC:'gold',trink:'none',trinkC:'lilac'}}};
+/* Trinkets unlock with the total number of pests ever chased off (the Bestiary's 'e:' counts). */
+const TRINK={tag:50,bell:250,butterfly:500,balloon:1000,wings:2500,sparkles:5000,halo:10000};
+const TRLORE={tag:'A little bone-shaped tag with a name on it, so everyone in the yard knows exactly who is in charge. The pups wear it on their collars, and Mommy pins hers to her top.',
+ bell:'A jingle bell. The pests always hear the pups coming, and run away anyway.',
+ butterfly:'A friendly butterfly that has decided this family is its family now. It follows them everywhere.',
+ balloon:'A balloon on a ribbon, from a party nobody remembers. It bobs along behind them through every fight.',
+ wings:'Little feathered wings. They do not actually fly, but nobody has told the pups that.',
+ sparkles:'A sprinkle of twinkling stars that follows the very best knights around the yard.',
+ halo:'A golden halo, earned the hard way: ten thousand pests chased off. Perfect angels, every one of them.'};
+/* trinket(): drawn behind the character ('back': balloon, wings) or in front ('front': the rest). A gives the anchor points. */
+function trinket(g,k,c,A,ph){if(!k||k==='none')return;const s=A.s,back=k==='balloon'||k==='wings';if(back!==(ph==='back'))return;const d=shade(c,-.3),l=shade(c,.45);g.save();
+ if(k==='tag'){const [x,y]=A.n;g.strokeStyle='#c9d1e0';g.lineWidth=.7*s;g.beginPath();g.arc(x,y,1*s,0,TAU);g.stroke();g.translate(x,y+2.6*s);g.scale(s,s);g.fillStyle=c;
+  g.beginPath();g.arc(-2.4,-.8,1.1,0,TAU);g.arc(-2.4,.8,1.1,0,TAU);g.arc(2.4,-.8,1.1,0,TAU);g.arc(2.4,.8,1.1,0,TAU);g.rect(-2.4,-1.1,4.8,2.2);g.fill();g.fillStyle=d;g.fillRect(-1.4,-.25,2.8,.5);}
+ else if(k==='bell'){const [x,y]=A.n;g.translate(x,y+2*s);g.scale(s,s);g.fillStyle=c;g.beginPath();g.arc(0,0,2.3,0,TAU);g.fill();g.fillStyle=d;g.fillRect(-2.2,-.2,4.4,.6);g.beginPath();g.arc(0,1.2,.6,0,TAU);g.fill();g.fillStyle=l;g.beginPath();g.arc(-.8,-.9,.6,0,TAU);g.fill();}
+ else if(k==='butterfly'){const [x,y]=A.h;g.translate(x+7*s,y-3*s);g.scale(s,s);g.rotate(-.25);for(const m of[1,-1]){g.fillStyle=c;g.beginPath();g.ellipse(m*2.2,-1.4,2.4,1.9,m*.5,0,TAU);g.fill();g.fillStyle=l;g.beginPath();g.ellipse(m*1.6,1.3,1.5,1.2,-m*.4,0,TAU);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(m*2.6,-1.8,.5,0,TAU);g.fill();}g.strokeStyle='#2a2320';g.lineWidth=.8;g.beginPath();g.moveTo(0,-2.2);g.lineTo(0,2.4);g.stroke();g.lineWidth=.4;g.beginPath();g.moveTo(0,-2.2);g.quadraticCurveTo(-.6,-3.6,-1.4,-4);g.moveTo(0,-2.2);g.quadraticCurveTo(.6,-3.6,1.4,-4);g.stroke();}
+ else if(k==='balloon'){const [x,y]=A.b,sl=A.sl||1,tx=x+7*s*sl*(A.bd||-1),ty=y-27*s*sl;g.strokeStyle='rgba(240,240,240,.85)';g.lineWidth=.5*s;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+4*s*(A.bd||-1),y-8*s,tx-3*s*(A.bd||-1),ty+10*s,tx,ty+6*s);g.stroke();
+  g.translate(tx,ty);g.scale(s,s);g.fillStyle=c;g.beginPath();g.ellipse(0,0,4.6,5.6,0,0,TAU);g.fill();g.fillStyle=d;g.beginPath();g.moveTo(-1,5.4);g.lineTo(1,5.4);g.lineTo(0,6.6);g.closePath();g.fill();g.fillStyle=l;g.beginPath();g.ellipse(-1.6,-2,1,1.8,-.4,0,TAU);g.fill();}
+ else if(k==='wings'){const [x,y]=A.w;g.translate(x,y);g.scale(A.ws||s,A.ws||s);for(const [m,a] of A.side?[[-1,.45],[1,0]]:[[1,0],[-1,0]]){g.save();if(A.side){g.scale(-1,1);g.rotate(-.55-a);}else{g.scale(m,1);g.rotate(-.15);}g.fillStyle=A.side&&a?shade(c,-.12):shade(c,.35);g.strokeStyle=shade(c,-.4);g.lineWidth=.8;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(4,-9,13,-9);g.quadraticCurveTo(12,-6,10.5,-5.5);g.quadraticCurveTo(11,-3,8.5,-2.4);g.quadraticCurveTo(8.5,-.2,6,0);g.quadraticCurveTo(3,2,0,0);g.fill();g.stroke();g.lineWidth=.5;g.beginPath();g.moveTo(3,-1.5);g.quadraticCurveTo(7,-5,10.5,-5.5);g.moveTo(2.5,-.4);g.quadraticCurveTo(6,-2.2,8.5,-2.4);g.stroke();g.restore();}}
+ else if(k==='sparkles'){const [x,y]=A.h;g.fillStyle=c;for(const [dx,dy,r] of[[-10,4,2.2],[9,-3,2.8],[-4,-7,1.6],[13,8,1.8],[3,-12,1.3]]){const px=x+dx*s,py=y+dy*s,q=r*s;g.beginPath();g.moveTo(px,py-q);g.quadraticCurveTo(px,py,px+q,py);g.quadraticCurveTo(px,py,px,py+q);g.quadraticCurveTo(px,py,px-q,py);g.quadraticCurveTo(px,py,px,py-q);g.fill();}
+  g.fillStyle='#fff';for(const [dx,dy] of[[-10,4],[9,-3]]){g.beginPath();g.arc(x+dx*s,y+dy*s,.5*s,0,TAU);g.fill();}}
+ else if(k==='halo'){const [x,y]=A.h;g.translate(x,y-5*s);g.scale(s,s);g.strokeStyle=shade(c,.2);g.globalAlpha=.35;g.lineWidth=3;g.beginPath();g.ellipse(0,0,6,1.9,0,0,TAU);g.stroke();g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();g.ellipse(0,0,6,1.9,0,0,TAU);g.stroke();g.strokeStyle=l;g.lineWidth=.5;g.beginPath();g.ellipse(0,-.4,5.4,1.4,0,Math.PI*1.1,Math.PI*1.7);g.stroke();}
+ g.restore();}
 const LOOK={},ONEPIECE=new Set(['dress','overalls']),LONGSLEEVE=new Set(['sweater','hoodie','cardigan','blazer','flannel']);
 {let sv={};try{sv=JSON.parse(store.get('sb-look')||'{}')||{};}catch(e){}
  for(const k in WARD){const L=LOOK[k]=Object.assign({},WARD[k].def);const o=sv[k]||{};
   for(const [sl,,opts] of WARD[k].slots){if(opts.some(q=>q[0]===o[sl]))L[sl]=o[sl];if(PAL[o[sl+'C']])L[sl+'C']=o[sl+'C'];}}}
 function fluff(g,x,y,r){g.fillStyle='#d9d1c1';g.beginPath();g.arc(x+1,y+1.5,r,0,TAU);g.fill();g.fillStyle='#fdfbf6';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
 function drawBeano(g,step,bob,wav,K=LOOK.beano){
- const lg=Math.sin(step)*2.5,hc=lc(K.headC),bc=lc(K.bodyC),ac=lc(K.accC);
+ const lg=Math.sin(step)*2.5,hc=lc(K.headC),bc=lc(K.bodyC),ac=lc(K.accC),TA={s:1,side:1,n:[10.5,3.5+bob],b:[-4,-2+bob],w:[-1,-6+bob],h:[11,-22+bob-(K.head==='none'||K.head==='flower'?0:6)]};
+ trinket(g,K.trink,lc(K.trinkC),TA,'back');
  if(K.body==='cape'){g.fillStyle=bc;g.beginPath();g.moveTo(-1,-6+bob);g.quadraticCurveTo(-20,-3+bob+wav,-17,11);g.lineTo(-3,7);g.fill();
   g.fillStyle=shade(bc,-.3);g.beginPath();g.moveTo(-1,-6+bob);g.quadraticCurveTo(-12,0+bob,-10,9);g.lineTo(-3,7);g.fill();}
  fluff(g,-8,10+lg,4);fluff(g,-2,11-lg,4);fluff(g,5,11+lg,4);fluff(g,10,10-lg,4);
@@ -207,9 +235,11 @@ function drawBeano(g,step,bob,wav,K=LOOK.beano){
   g.fillStyle='#eef2f8';g.beginPath();g.ellipse(8,-16+bob,3,1.5,-.4,0,TAU);g.fill();
   g.strokeStyle=shade(hc,.12);g.lineWidth=3.5;g.lineCap='round';g.beginPath();g.moveTo(11,-20+bob);g.quadraticCurveTo(6,-30+bob,-3,-25+bob+wav*.5);g.stroke();}
  else if(K.head!=='none')hat(g,K.head,hc,K.head==='flower'?14:11,K.head==='flower'?-14+bob:-15.5+bob,K.head==='flower'?.9:1.05,1);
+ trinket(g,K.trink,lc(K.trinkC),TA,'front');
 }
 function drawLucy(g,step,bob,K=LOOK.lucy){
- const lg=Math.sin(step)*1.6,y=bob,hc=lc(K.headC),bc=lc(K.bodyC),ac=lc(K.accC);
+ const lg=Math.sin(step)*1.6,y=bob,hc=lc(K.headC),bc=lc(K.bodyC),ac=lc(K.accC),TA={s:.8,side:1,n:[9,2.4+y],b:[-3,-2+y],w:[-2,-3+y],h:[8,-20+y-(['none','bow','flower','flowers'].includes(K.head)?0:5)]};
+ trinket(g,K.trink,lc(K.trinkC),TA,'back');
  const f=(x,yy,r,c)=>{g.fillStyle=c?'#cfc5b2':'#dcd3c3';g.beginPath();g.arc(x+.8,yy+1.1,r,0,TAU);g.fill();g.fillStyle=c||'#fdfbf6';g.beginPath();g.arc(x,yy,r,0,TAU);g.fill();};
  if(K.body==='cape'){g.fillStyle=bc;g.beginPath();g.moveTo(4,-6+y);g.quadraticCurveTo(-17,-5+y,-16,9);g.lineTo(-3,6);g.fill();g.fillStyle=shade(bc,-.3);g.beginPath();g.moveTo(4,-6+y);g.quadraticCurveTo(-10,-1+y,-9,8);g.lineTo(-3,6);g.fill();}
  f(-6,7+lg,3);f(-1.5,7.6-lg,3);f(4,7.6+lg,3);f(8.5,7-lg,3);
@@ -235,6 +265,7 @@ function drawLucy(g,step,bob,K=LOOK.lucy){
  if(K.acc==='sun'||K.acc==='heart')glasses(g,K.acc,ac,[[10.3,-8.3+y],[14.6,-8.7+y]],1.5,[[5,-10+y]]);
  if(K.head==='bow')hat(g,'bow',hc,4.6,-14.3+y,1,1);
  else if(K.head!=='none')hat(g,K.head,hc,K.head==='flower'?5:7.6,K.head==='flower'?-14+y:-15.4+y,K.head==='flower'?.75:.78,1);
+ trinket(g,K.trink,lc(K.trinkC),TA,'front');
 }
 /* Shared outfit pieces. hat(): the hat's base is centred at (x,y) on top of the head; dir 1 = side view (brims point forward). */
 function hat(g,k,c,x,y,s,dir){g.save();g.translate(x,y);g.scale(s,s);const d=shade(c,-.25),l=shade(c,.4);
@@ -270,6 +301,8 @@ function medal(g,c,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=c;g
 function pearls(g,c,x0,x1,y,sag,r){const n=Math.max(4,Math.round((x1-x0)/(r*1.9)));for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,yy=y+Math.sin(t*Math.PI)*sag;g.fillStyle=shade(c,-.22);g.beginPath();g.arc(x+.25,yy+.3,r,0,TAU);g.fill();g.fillStyle=c;g.beginPath();g.arc(x,yy,r,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(x-r*.5,yy-r*.5,r*.45,r*.45);}}
 function drawMom(g,step,c,blow,wave,K=LOOK.mom){
  const tc=lc(K.topC),bc=lc(K.bottomC),fc=lc(K.shoesC),ac=lc(K.accC),hc=lc(K.headC),T=K.top,tank=T==='tank',one=ONEPIECE.has(T),longS=LONGSLEEVE.has(T),L=26-11*c,sw=Math.sin(step)*(1-c),l1=Math.max(0,sw)*3,l2=Math.max(0,-sw)*3,sh=-L-30,hip=-L-5,sl=Math.min(10,L-6);
+ const TA={s:1.1,ws:1.7,side:0,bd:1,n:[-5.5,sh+4],b:[12,hip-8],w:[0,sh+7],h:[0,sh-21-(K.head==='none'||K.head==='headband'||K.head==='flower'?0:4)]},PIN=K.trink==='tag'||K.trink==='bell';
+ trinket(g,K.trink,lc(K.trinkC),TA,'back');
  /* legs (bare below light denim shorts) and white sneakers */
  g.fillStyle='#f3c9b0';g.beginPath();g.roundRect(-7,-L+2-l1,5,L-2,2);g.roundRect(2,-L+2-l2,5,L-2,2);g.fill();
  if(K.bottom==='jeans'&&!one){g.fillStyle=bc;g.beginPath();g.roundRect(-7.6,hip-l1*.4,6.2,L+2.5-l1*.6,[0,0,1.2,1.2]);g.roundRect(1.4,hip-l2*.4,6.2,L+2.5-l2*.6,[0,0,1.2,1.2]);g.fill();
@@ -317,6 +350,7 @@ function drawMom(g,step,c,blow,wave,K=LOOK.mom){
   g.strokeStyle=W2;g.lineWidth=.7;g.beginPath();g.moveTo(-2,sh+1.4);g.lineTo(-2.4,sh+9);g.moveTo(2,sh+1.4);g.lineTo(2.4,sh+9);g.stroke();
   g.fillStyle=shade(tc,-.12);g.beginPath();g.roundRect(-6.5,hip-8.5,13,5.5,2);g.fill();}
  if(T==='jersey'){g.fillStyle=W2;g.font='bold 9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('7',0,sh+13);g.fillStyle=shade(tc,-.3);g.fillRect(-11.8,tb-2.4,23.6,1.4);}
+ if(PIN)trinket(g,K.trink,lc(K.trinkC),TA,'front');
  if(wave==null){
  /* bare arms with short sleeves, hands clasped in front */
  for(const m of[1,-1]){g.fillStyle=m>0?sk:sk2;g.beginPath();g.moveTo(m*11,sh+1);g.quadraticCurveTo(m*14.5,sh+15,m*3.5,sh+21);g.lineTo(m*1.5,sh+18);g.quadraticCurveTo(m*8.5,sh+13,m*8,sh+3);g.closePath();g.fill();
@@ -343,6 +377,7 @@ function drawMom(g,step,c,blow,wave,K=LOOK.mom){
  else{g.strokeStyle='#c0506a';g.lineWidth=1;g.beginPath();g.arc(0,sh-5.6,2.8,Math.PI*.15,Math.PI*.85);g.stroke();}
  if(K.acc==='sun')glasses(g,'sun',ac,[[-3.3,sh-8.4],[3.3,sh-8.4]],1.75,[[-8.6,sh-9.5],[8.6,sh-9.5]]);
  if(K.head!=='none')hat(g,K.head,hc,K.head==='flower'?6.5:0,K.head==='flower'?sh-14:K.head==='headband'?sh-10.5:sh-17.5,K.head==='flower'?.8:1,0);
+ if(!PIN)trinket(g,K.trink,lc(K.trinkC),TA,'front');
 }
 function drawHeart(g,x,y,s){g.fillStyle='#ff6fae';g.beginPath();g.moveTo(x,y+s*.9);g.bezierCurveTo(x-s*1.4,y,x-s*.6,y-s,x,y-s*.3);g.bezierCurveTo(x+s*.6,y-s,x+s*1.4,y,x,y+s*.9);g.fill();g.fillStyle='#ffd0e3';g.beginPath();g.arc(x-s*.45,y-s*.3,s*.18,0,TAU);g.fill();}
 const SPR={
@@ -814,10 +849,10 @@ function hdProp(w,h,paint){const c=document.createElement('canvas');c.width=w+2;
  return {c,sh,ox:c.width/2,oy:c.height-1,fy:c.height-1};}
 function hdReady(){if(HD.ready)return true;try{hdBuild();HD.ready=true;}catch(e){HD.off=true;console.warn('HD-2D unavailable',e);}return HD.ready;}
 function hdPups(){const S=HD.S;
- S.beano=[...Array(8)].map((_,i)=>hdBake(50,48,22,32,g=>drawBeano(g,i/8*TAU*2,Math.sin(i/8*TAU)*1.2,Math.sin(i/8*TAU)*2),12));
- S.lucy=[...Array(8)].map((_,i)=>hdBake(34,30,16,18,g=>drawLucy(g,i/8*TAU*2,Math.sin(i/8*TAU)),10));
- S.mom=[...Array(6)].map((_,i)=>hdBake(44,90,22,86,g=>drawMom(g,i/6*TAU,0,false),12));
- S.momK=[[.5,false],[1,false],[.5,true],[1,true]].map(([c,b])=>hdBake(44,90,22,86,g=>drawMom(g,0,c,b),12));}
+ S.beano=[...Array(8)].map((_,i)=>hdBake(64,62,30,46,g=>drawBeano(g,i/8*TAU*2,Math.sin(i/8*TAU)*1.2,Math.sin(i/8*TAU)*2),12));
+ S.lucy=[...Array(8)].map((_,i)=>hdBake(48,46,24,34,g=>drawLucy(g,i/8*TAU*2,Math.sin(i/8*TAU)),10));
+ S.mom=[...Array(6)].map((_,i)=>hdBake(58,92,29,88,g=>drawMom(g,i/6*TAU,0,false),12));
+ S.momK=[[.5,false],[1,false],[.5,true],[1,true]].map(([c,b])=>hdBake(58,92,29,88,g=>drawMom(g,0,c,b),12));}
 function hdBuild(){const S=HD.S;hdPups();
  for(const k in TYPES){const T=TYPES[k];S[k]=hdBake(T.w,T.h,T.w/2,T.h/2,g=>g.drawImage(T.s,-T.w/2,-T.h/2,T.w,T.h),k==='boss'?14:9);}
  for(const [k,w,h] of[['kibble',10,10],['treat',20,12],['goldbone',26,15],['bacon',24,12]])S[k]=hdBake(w,h,w/2,h/2,g=>g.drawImage(SPR[k],-w/2,-h/2,w,h),5);
@@ -1252,11 +1287,22 @@ function begin(){initAudio();newGame();AUTO=false;cxNote('u:bolt');state='play';
    Saved under 'sb-codex' as {id: count}. Spectate runs unlock nothing. */
 const CX={seen:{},dirty:false,saveT:0,tab:0,sel:0};
 try{CX.seen=JSON.parse(store.get('sb-codex')||'{}')||{};}catch(e){CX.seen={};}
+/* trinkets: the lifetime count of pests chased off unlocks them (earlier runs count too) */
+CX.pests=0;for(const k in CX.seen)if(k.startsWith('e:'))CX.pests+=CX.seen[k];
+const trOpen=k=>k==='none'||!!CX.seen['k:'+k],TRNAME=Object.fromEntries(WARD.beano.slots.find(q=>q[0]==='trink')[2]);
+function trCheck(loud){for(const k in TRINK)if(CX.pests>=TRINK[k]&&!CX.seen['k:'+k]){CX.seen['k:'+k]=1;CX.dirty=true;CX.saveT=Math.min(CX.saveT||5,5);
+  if(loud){G.txt.push({x:P.x,y:P.y-60,v:`Trinket unlocked: ${TRNAME[k]}! Wear it in Dress up.`,l:3.2,c:'#ff9fcb'});play('level');}}}
+trCheck(false);if(CX.dirty)store.set('sb-codex',JSON.stringify(CX.seen)),CX.dirty=false;
+for(const k in LOOK)if(!trOpen(LOOK[k].trink))LOOK[k].trink='none';
+function trNext(){let best=null;for(const k in TRINK)if(!CX.seen['k:'+k]&&(!best||TRINK[k]<TRINK[best]))best=k;return best;}
 function cxSave(){if(!CX.dirty)return;CX.dirty=false;store.set('sb-codex',JSON.stringify(CX.seen));}
 function cxNote(id){if(AUTO)return;const first=!CX.seen[id];CX.seen[id]=(CX.seen[id]||0)+1;if(!CX.dirty){CX.dirty=true;CX.saveT=5;}
+ if(id.startsWith('e:')){CX.pests++;if(CX.pests>=(TRINK[trNext()]||1e12))trCheck(true);}
  if(first){const e=CXLIST.flat().find(x=>x.id===id);if(e&&state!=='menu')G.txt.push({x:P.x,y:P.y-44,v:`New in the Bestiary: ${e.name}!`,l:2.2,c:'#ffd36b'});}}
+const TRICON={tag:[{n:[20,13],s:3},'gold'],bell:[{n:[20,13],s:3.5},'gold'],butterfly:[{h:[-4.5,30.5],s:3.5},'sky'],balloon:[{b:[27,39],s:2,sl:.45,bd:-1},'red'],wings:[{w:[20,30],s:1.4,side:0},'lilac'],sparkles:[{h:[17,24],s:1.5},'gold'],halo:[{h:[20,34],s:2.8},'gold']};
+function trIcon(k){const [A,c]=TRICON[k];return mk(40,40,g=>{trinket(g,k,lc(c),A,'back');trinket(g,k,lc(c),A,'front');});}
 const cxImg=c=>`<img alt="" src="${c.toDataURL()}">`;
-SPR.beano=mk(46,42,g=>{g.translate(20,28);drawBeano(g,0,0,0);});
+lookSprites();
 const CXLIST=[
  [['flea',0,'The smallest invaders of the yard and the most numerous. They hop in by the dozen, leave everyone scratching, and one good bonk sends them packing.'],
   ['squirrel',40,'Thinks the whole yard is its pantry. Fast, nervy and always chattering, it darts in from the fence line and darts out again with a bounce.'],
@@ -1297,9 +1343,13 @@ const CXLIST=[
   {id:'t:goldbone',name:'Golden bone',kind:'Treat',img:()=>cxImg(SPR.goldbone),lore:'The good stuff. Bath Time always leaves one behind, and a big enough pile of kibble turns golden too.',how:'Pick one up to learn more.',stats:n=>[['Worth','10 or more'],['Collected',n]]},
   {id:'t:bacon',name:'Bacon',kind:'Treat',img:()=>cxImg(SPR.bacon),lore:'Sizzling, rare and much loved. It restores 25 health, and Bath Time always drops a strip.',how:'Pick one up to learn more.',stats:n=>[['Heals','25 health'],['Found','1 in 80 pests'],['Collected',n]]}]
 ];
-const CXTABS=['Pests','Gifts','Treats & friends'];
+CXLIST.push(Object.keys(TRINK).map(k=>({id:'k:'+k,name:TRNAME[k],kind:'Trinket',img:()=>cxImg(trIcon(k)),lore:TRLORE[k],
+ get how(){return `Chase off ${TRINK[k].toLocaleString()} pests in all to unlock it. So far: ${CX.pests.toLocaleString()}.`;},
+ stats:()=>[['Unlocked at',TRINK[k].toLocaleString()+' pests'],['Pests chased off',CX.pests.toLocaleString()],['Wear it','Dress up, Trinket row']]})));
+const CXTABS=['Pests','Gifts','Treats & friends','Trinkets'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.31','Dec 15, 2026','Trinkets',['Seven trinkets to unlock by chasing off pests, counting every run you have played: a name tag (50), a jingle bell (250), a butterfly friend (500), a balloon (1,000), little wings (2,500), sparkles (5,000) and a golden halo (10,000).','Wear them in Dress up on the new Trinket row, in any colour, on Sir Beano, Lady Goose or Mommy.','A new Trinkets tab in the Bestiary tells the story of each one and how close the next is.']],
  ['1.30','Dec 15, 2026','Five new gifts',['Cozy sweater: pests bite softer.','Treat pouch: more experience from every treat.','Lucky collar: some hits are a big CHOMP for double damage, shown in gold.','Picnic basket: more bacon from pests, and bacon heals more.',"Mommy's favourite: Mommy comes sooner and from higher health, and her kisses heal more."]],
  ['1.29','Dec 14, 2026','Home Screen icon',['On an iPhone, Add to Home Screen now gives Sir Beano his own icon: Beano and Lady Goose on the lawn.','Opened from that icon, the game runs full screen without Safari\'s toolbars.']],
  ['1.28','Dec 14, 2026','Lucky number 7',['Mommy\'s jersey now has a number 7 on the front.']],
@@ -1332,6 +1382,7 @@ const WD={ch:'beano',t:0};
 function dressUp(ch,focusTab){state='dress';HP.mode='play';if(ch)WD.ch=ch;const W0=WARD[WD.ch];
  show(`<h2>Dress up</h2><div class="cxtabs">${Object.keys(WARD).map(k=>`<button class="opt wdtab" data-c="${k}" aria-pressed="${k===WD.ch}">${WARD[k].name}</button>`).join('')}</div>
  <div class="wd"><canvas id="wdcv" class="wdcv"></canvas><div class="wdrows">${W0.slots.map(([sl,lab],r)=>`<button class="cxe wdo" data-s="${sl}" data-k="o" data-r="${r}"><span class="wdl">${lab}</span><b></b></button><button class="cxe wdo" data-s="${sl}" data-k="c" data-r="${r}"><span class="wdl">Colour</span><b></b><i class="sw"></i></button>`).join('')}</div></div>
+ <p class="wdnext">${(()=>{const n=trNext(),got=Object.keys(TRINK).filter(trOpen).length;return n?`Trinkets: ${got} of ${Object.keys(TRINK).length} unlocked. Next: the ${TRNAME[n]} at ${TRINK[n].toLocaleString()} pests chased off (${CX.pests.toLocaleString()} so far).`:'Every trinket unlocked. What a pair of good knights!';})()}</p>
  <div class="pzb"><button class="btn" id="wddone">Done</button><button class="btn ghost" id="wdreset">Reset ${W0.name}</button></div><div class="key">${TV?'Up and down to pick an item or its colour · left and right to change it':'Tap the right side of a row for the next choice and the left side to go back, or use the arrow keys'}</div>`);
  panel.querySelectorAll('.wdtab').forEach(b=>b.onclick=()=>dressUp(b.dataset.c,true));
  panel.querySelectorAll('.wdo').forEach(b=>b.onclick=e=>{const r=b.getBoundingClientRect();wdCycle(b,e.detail&&e.clientX<r.left+r.width*.35?-1:1);});/* tap the left side to go back a choice */
@@ -1344,7 +1395,7 @@ function wdLabels(){const L=LOOK[WD.ch];
   else{const c=L[sl+'C'];b.querySelector('b').textContent=`‹ ${PAL[c][0]} ›`;b.querySelector('.sw').style.background=PAL[c][1];b.classList.toggle('off',L[sl]==='none');}
   if(WD.ch==='mom'&&sl==='bottom'&&ONEPIECE.has(L.top)){b.classList.add('off');if(b.dataset.k==='o')b.querySelector('b').textContent='‹ Under the '+(L.top==='dress'?'dress':'overalls')+' ›';}});}
 function wdCycle(b,d){const L=LOOK[WD.ch],sl=b.dataset.s;
- if(b.dataset.k==='o'){const opts=WARD[WD.ch].slots.find(q=>q[0]===sl)[2],i=opts.findIndex(q=>q[0]===L[sl]);L[sl]=opts[(i+d+opts.length)%opts.length][0];}
+ if(b.dataset.k==='o'){const opts=WARD[WD.ch].slots.find(q=>q[0]===sl)[2].filter(q=>sl!=='trink'||trOpen(q[0])),i=opts.findIndex(q=>q[0]===L[sl]);L[sl]=opts[(i+d+opts.length)%opts.length][0];}
  else{const i=PALK.indexOf(L[sl+'C']);L[sl+'C']=PALK[(i+d+PALK.length)%PALK.length];}
  wdLabels();play('pop',.05);}
 /* arrows on the Dress up screen: up/down step through every item and colour button in turn, left/right change the focused one */
@@ -1366,9 +1417,11 @@ function wdTick(dt){const c=document.getElementById('wdcv');if(!c||!c.clientWidt
  sh(72,30);al('beano');g.save();g.translate(72,212-15*2.2);g.scale(2.2,2.2);drawBeano(g,0,Math.sin(t*3)*1,Math.sin(t*2.2)*2);g.restore();
  sh(226,22);al('lucy');g.save();g.translate(226,212-10*2.3);g.scale(-2.3,2.3);drawLucy(g,0,Math.sin(t*3.4+1)*.8);g.restore();g.globalAlpha=1;}
 /* save the outfits and redraw every cached picture of the characters */
-function lookApply(){store.set('sb-look',JSON.stringify(LOOK));
- SPR.beano=mk(46,42,g=>{g.translate(20,28);drawBeano(g,0,0,0);});SPR.lucy=mk(30,30,(g)=>{g.translate(13,19);drawLucy(g,0,0);});
- SPR.mom=mk(40,80,(g)=>{g.translate(20,79);drawMom(g,0,0,false);drawHeart(g,12,-62,4);});SPR.hero=mk(90,50,(g)=>{g.translate(52,30);drawBeano(g,0,0,0);g.translate(-34,6);drawLucy(g,0,0);});
+function lookApply(){store.set('sb-look',JSON.stringify(LOOK));lookSprites();}
+function lookSprites(){
+ const tb=LOOK.beano.trink!=='none',tl=LOOK.lucy.trink!=='none',tm=LOOK.mom.trink!=='none';
+ SPR.beano=tb?mk(60,62,g=>{g.translate(30,46);drawBeano(g,0,0,0);}):mk(46,42,g=>{g.translate(20,28);drawBeano(g,0,0,0);});SPR.lucy=tl?mk(44,44,g=>{g.translate(22,32);drawLucy(g,0,0);}):mk(30,30,(g)=>{g.translate(13,19);drawLucy(g,0,0);});
+ SPR.mom=tm?mk(56,84,g=>{g.translate(26,83);drawMom(g,0,0,false);drawHeart(g,-14,-62,4);}):mk(40,80,(g)=>{g.translate(20,79);drawMom(g,0,0,false);drawHeart(g,12,-62,4);});SPR.hero=tb||tl?mk(96,70,(g)=>{g.translate(56,50);drawBeano(g,0,0,0);g.translate(-34,6);drawLucy(g,0,0);}):mk(90,50,(g)=>{g.translate(52,30);drawBeano(g,0,0,0);g.translate(-34,6);drawLucy(g,0,0);});
  const li=document.getElementById('lucyimg'),mi=document.getElementById('momimg');if(li)li.src=SPR.lucy.toDataURL();if(mi)mi.src=SPR.mom.toDataURL();
  if(HD.ready)try{hdPups();}catch(e){}}
 function leaveSub(){if(state==='dress')lookApply();startMenu();}
