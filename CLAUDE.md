@@ -48,6 +48,11 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
   `LOOK` the current choice. `drawBeano`, `drawLucy` and `drawMom` take the look as a last argument (default `LOOK.*`) and
   share `hat()`, `glasses()`, `bowtie()`, `medal()` and `pearls()`. After a change, `lookApply()` saves and redraws the cached
   sprites (`SPR.beano/lucy/mom/hero`) and the HD-2D bakes (`hdPups()`). On Dress up, left/right change a row (`wdNav`). Every character has a Trinket row (`trink`), drawn by `trinket()` from anchor points each draw function passes; locked ones are skipped (`trOpen`). Mommy's tops in `ONEPIECE` (dress, overalls) hide her bottoms, and `LONGSLEEVE` tops colour her arms.
+- Playable pups: `HEROES` (beano, chup, booty, bin), the chosen one in `HERO` (saved as `sb-hero`). Defend the yard opens `pickHero()`
+  (state `pick`); `heroSetup()` applies the pup's start weapon and stats in `begin()`/`watch()`; `drawHero()` draws the leader in play and
+  in the HD-2D bake. Unlocks are `c:<id>` entries in `sb-codex`, set by `heroUnlock()`: Chupston at 5:00 in one run, Bootybutt for chasing
+  off Bath Time, the Binster at level 20 (`x:lvl` keeps the highest level). Their sprites are `drawTerrier()` and `drawDoxie()` with the
+  coat colours in each `HEROES` entry. Dress up and the menu lawn still show Sir Beano.
 - Lady Goose's tantrums: patience `P.pat` drains in `gooseTick`; `gooseWarn` → `gooseFight` (types in `TANTRUMS`) →
   `gooseEnd` (the roar), or `gooseCalm` when Beano stands still beside her or Mommy arrives. Tantrums are never lethal.
 - Characters drawn from the owner's family: Beano, Lady Goose and "Mommy" (the owner's wife, who comes in at low
