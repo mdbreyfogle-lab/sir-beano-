@@ -153,7 +153,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.34';
+const GAME_VERSION='1.35';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -284,6 +284,29 @@ function drawTerrier(g,step,bob,wav,H){const C=H.coat,lg=Math.sin(step)*2.2,b=bo
  g.fillStyle='#2a1a14';g.beginPath();g.arc(18.2,-12.8+b,1.95,0,TAU);g.fill();g.fillStyle='#4a2c1c';g.beginPath();g.arc(18.4,-12.8+b,1.35,0,TAU);g.fill();g.fillStyle='#0f0a08';g.beginPath();g.arc(18.6,-12.8+b,.8,0,TAU);g.fill();g.fillStyle='#fff';g.fillRect(18.2,-13.9+b,.8,.8);
  g.strokeStyle=C.base;g.lineWidth=1.1;g.beginPath();g.moveTo(15.8,-15.4+b);g.lineTo(18.6,-15.9+b);g.lineTo(20.6,-15.2+b);g.stroke();
  bandana(g,H.col,10.5,-1.5+b,1.15);}
+/* Sheldorini, the family's black cat: side view facing right, feet at y=12. pose 0..1 raises the swiping paw. */
+function drawShel(g,step,pose=0){const k='#18171d',k2='#26252e',sh='#3a3946',lg=Math.sin(step)*2.2,eye='#d9bd4a';
+ g.strokeStyle=k;g.lineWidth=3.4;g.lineCap='round';g.beginPath();g.moveTo(-12,-1);g.quadraticCurveTo(-21,-6,-18,-17);g.quadraticCurveTo(-16.5,-21,-13.5,-19.5);g.stroke();
+ g.fillStyle=k2;g.beginPath();g.roundRect(-10.5,0,3.4,12+lg,1.6);if(pose<.2)g.roundRect(6,0,3.4,12-lg,1.6);g.fill();
+ g.fillStyle=k;g.beginPath();g.ellipse(-2,-1,12.5,6.6,0,0,TAU);g.ellipse(6.5,-2.5,5,6.2,0,0,TAU);g.fill();
+ g.fillStyle=sh;g.globalAlpha=.6;g.beginPath();g.ellipse(-4,-5.6,8,1.4,0,0,TAU);g.fill();g.globalAlpha=1;
+ g.fillStyle=k;g.beginPath();g.roundRect(-13,0,3.6,12-lg,1.6);g.fill();
+ if(pose<.2){g.beginPath();g.roundRect(3.5,0,3.6,12+lg,1.6);g.fill();}
+
+ g.fillStyle=k;g.beginPath();g.ellipse(11,-10.5,6.6,6,0,0,TAU);g.fill();
+ g.beginPath();g.moveTo(5.2,-13.5);g.lineTo(4.8,-24.5);g.lineTo(10.6,-16.5);g.closePath();g.moveTo(10.2,-16.8);g.lineTo(15.2,-25);g.lineTo(16.4,-13.8);g.closePath();g.fill();
+ g.fillStyle='#3d3442';g.beginPath();g.moveTo(6.2,-15);g.lineTo(5.9,-21.8);g.lineTo(9.4,-16.6);g.closePath();g.moveTo(11.6,-16.8);g.lineTo(14.8,-22.4);g.lineTo(15.4,-15.4);g.closePath();g.fill();
+ g.fillStyle=k;g.beginPath();g.ellipse(15.6,-8.6,3.6,3,0,0,TAU);g.fill();
+ g.fillStyle=sh;g.globalAlpha=.7;g.beginPath();g.ellipse(9.6,-14.6,3.4,1.1,-.2,0,TAU);g.fill();g.globalAlpha=1;
+ g.fillStyle=eye;g.beginPath();g.ellipse(14.2,-11.6,2.1,1.5,-.1,0,TAU);g.fill();g.fillStyle='#9fbf4a';g.globalAlpha=.5;g.beginPath();g.ellipse(14.6,-11.2,1.2,.8,0,0,TAU);g.fill();g.globalAlpha=1;
+ g.fillStyle='#0a090c';g.beginPath();g.ellipse(14.5,-11.6,.4,1.3,0,0,TAU);g.fill();
+ g.fillStyle=k;g.beginPath();g.moveTo(11.8,-13.6);g.quadraticCurveTo(14.2,-12.4,16.6,-12.9);g.lineTo(16.6,-14.2);g.lineTo(11.8,-14.2);g.closePath();g.fill();
+ g.fillStyle='#fff';g.fillRect(13.3,-12.3,.6,.6);
+ g.fillStyle='#2c2a33';g.beginPath();g.moveTo(18.4,-9.8);g.lineTo(19.4,-9.6);g.lineTo(18.9,-8.6);g.closePath();g.fill();
+ g.fillStyle='#f4f2ee';g.beginPath();g.ellipse(17.2,-6.4,1.3,.9,0,0,TAU);g.fill();
+ g.strokeStyle='rgba(240,238,245,.85)';g.lineWidth=.35;g.beginPath();g.moveTo(17,-8.6);g.lineTo(23.5,-10.2);g.moveTo(17,-8);g.lineTo(23.8,-8.2);g.moveTo(16.8,-7.5);g.lineTo(23,-6.2);g.stroke();
+ if(pose>=.2){const px=8+16*pose,py=1-5*pose;g.strokeStyle=k;g.lineWidth=3.8;g.lineCap='round';g.beginPath();g.moveTo(6,0);g.quadraticCurveTo(10+4*pose,1,px,py);g.stroke();g.fillStyle=k;g.beginPath();g.arc(px,py,2.5,0,TAU);g.fill();
+  g.strokeStyle='#f4f1ea';g.lineWidth=.7;g.beginPath();for(const d of[-1.2,0,1.2]){g.moveTo(px+1.8,py+d);g.lineTo(px+4,py+d*1.4-.4);}g.stroke();}}
 function drawBeano(g,step,bob,wav,K=LOOK.beano){
  const lg=Math.sin(step)*2.5,hc=lc(K.headC),bc=lc(K.bodyC),ac=lc(K.accC),TA={s:1,side:1,n:[10.5,3.5+bob],b:[-4,-2+bob],w:[-1,-6+bob],h:[11,-22+bob-(K.head==='none'||K.head==='flower'?0:6)]};
  trinket(g,K.trink,lc(K.trinkC),TA,'back');
@@ -545,7 +568,7 @@ let AUTO=false,autoT=0;const AI={x:0,y:0};let G,P,state='menu',keys=new Set(),jo
 function newGame(){
  P={x:0,y:0,r:12,hp:100,max:100,spd:150,face:1,inv:0,step:0,lx:-24,ly:6,lr:8,lstep:0,lface:1,lmood:'ok',lmT:0,lbite:0,lsince:0,pat:rnd(75,100),ltype:'pounce',calm:0,lfed:0,lrun:0,lsad:0,lback:false,lzx:0,lzy:0,lzw:0,lyap:0};
  G={diff:DIFFK,t:0,lvl:1,xp:0,next:5,pend:0,kills:0,throwI:0,lv:{bolt:1},pas:{},cd:{bolt:0,aura:0,nova:2,zap:1},orbA:0,might:1,haste:1,magnet:70,regen:0,spawnAcc:0,nextBoss:180,nextSwarm:75,
-  E:[],B:[],EB:[],gems:[],fx:[],txt:[],rings:[],roars:[],zaps:[],shake:0,bossOn:null,mom:null,momReady:20,hearts:[]};
+  E:[],B:[],claws:[],shel:null,shelNext:rnd(35,60),EB:[],gems:[],fx:[],txt:[],rings:[],roars:[],zaps:[],shake:0,bossOn:null,mom:null,momReady:20,hearts:[]};
 }
 newGame();
 function heroSetup(){const k=HERO;G.def=0;G.hero=k;G.heroNew=[];
@@ -596,6 +619,8 @@ const SFX={
  stink:t=>noise(B(),t,{ff:500,ft:'lowpass',d:.35,v:.07,att:.06}),
  grumble:t=>voice(B(),t,{type:'sawtooth',f:180,f2:150,d:.35,v:.08,ff:700,vib:22,vd:20}),
  growl:t=>{voice(B(),t,{type:'sawtooth',f:130,f2:100,d:.6,v:.14,ff:600,vib:28,vd:25});noise(B(),t,{ff:500,d:.5,v:.06,q:2});},
+ meow:t=>{voice(B(),t,{type:'sawtooth',f:520,f2:760,f3:430,sweep:.12,d:.42,v:.07,ff:1500,ft:'bandpass',q:2,att:.03,vib:6,vd:12});},
+ swipe:t=>{noise(B(),t,{ff:2600,ff2:900,ft:'bandpass',d:.12,v:.13,q:1.2});voice(B(),t,{type:'triangle',f:300,f2:120,d:.08,v:.05});},
  kiss:t=>{noise(B(),t,{ff:3500,ft:'highpass',d:.04,v:.05});voice(B(),t+.02,{type:'sine',f:700,f2:1500,d:.09,v:.07});},
  momIn:t=>{[523,659,784,1047,1319].forEach((f,i)=>voice(B(),t+i*.09,{type:'triangle',f,d:.4,v:.07}));voice(B(),t+.5,{type:'sine',f:1568,d:.6,v:.04,vib:5,vd:8});},
  nip:t=>{SFX.yip(t);SFX.yelp(t+.07);},
@@ -713,6 +738,19 @@ function momUpdate(dt){
  if(M.ph!=='out'||M.t<.4){const R=120;near(M.x,M.y-20,R,e=>{if(e.type==='boss')return;const dx=e.x-M.x,dy=e.y-M.y,d=Math.hypot(dx,dy)||1;if(d<R){e.kx+=dx/d*900*dt;e.ky+=dy/d*900*dt;}});G.EB=G.EB.filter(b=>Math.hypot(b.x-M.x,b.y-M.y)>R);}
 }
 
+/* ---------- Sheldorini: the family cat drops by now and then and swipes the pests away ---------- */
+function shelUpdate(dt){const D=DF();
+ for(const c of G.claws)c.l-=dt;G.claws=G.claws.filter(c=>c.l>0);
+ if(!G.shel){if(G.t>=G.shelNext&&G.t>20){cxNote('f:shel');const a=rnd(0,TAU),d=Math.hypot(W,H)/2+40;G.shel={x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,ph:'in',t:0,step:0,sw:.3,pose:0,face:1,tx:rnd(-50,50),ty:rnd(-40,40)};play('meow');}return;}
+ const S=G.shel;S.t+=dt;S.pose=Math.max(0,S.pose-dt*5);
+ if(S.ph==='in'){const tx=P.x+S.tx,ty=P.y+S.ty,dx=tx-S.x,dy=ty-S.y,d=Math.hypot(dx,dy);S.face=dx>=0?1:-1;if(d<12||S.t>4){S.ph='swipe';S.t=0;G.txt.push({x:S.x,y:S.y-40,v:'Sheldorini!',l:1.4,c:'#e3c75a'});}else{const st=Math.min(d,520*dt);S.x+=dx/d*st;S.y+=dy/d*st;S.step+=dt*18;}}
+ else if(S.ph==='swipe'){let best=null,bd=1e9;near(S.x,S.y,240,e=>{const q=(e.x-S.x)**2+(e.y-S.y)**2;if(q<bd){bd=q;best=e;}});
+  if(best){const dx=best.x-S.x,dy=best.y-S.y,d=Math.hypot(dx,dy)||1;S.face=dx>=0?1:-1;if(d>60){const st=Math.min(d-50,300*dt);S.x+=dx/d*st;S.y+=dy/d*st;S.step+=dt*16;}}
+  if((S.sw-=dt)<=0){S.sw=.38;S.pose=1;const R=95,dmg=26+G.t*.09;let n=0;
+   near(S.x,S.y,R+30,e=>{const dx=e.x-S.x,dy=e.y-S.y,d=Math.hypot(dx,dy)||1;if(d<R+e.r){hit(e,dmg,dx/d*760,dy/d*760);n++;}});
+   G.claws.push({x:S.x+S.face*26,y:S.y-6,f:S.face,l:.28,a:rnd(-.4,.4)});G.EB=G.EB.filter(b=>Math.hypot(b.x-S.x,b.y-S.y)>R);play('swipe');if(n)G.shake=Math.max(G.shake,.08);}
+  if(S.t>3.4){S.ph='out';S.t=0;S.ang=rnd(0,TAU);G.txt.push({x:S.x,y:S.y-40,v:'mrrp.',l:1.2,c:'#e3c75a'});}}
+ else{S.x+=Math.cos(S.ang)*420*dt;S.y+=Math.sin(S.ang)*420*dt;S.face=Math.cos(S.ang)>=0?1:-1;S.step+=dt*18;if(S.t>1.6){G.shel=null;G.shelNext=G.t+rnd(55,100)*(D.mom/75);}}}
 /* ---------- Lady Goose's patience and tantrums ----------
    Her patience (P.pat, 0 to 100) drains over time: faster when she is hungry (no treat for a while), when Beano has been
    running flat out for a long time, and a little with every bite. When it runs out she grumbles (the warning): Beano can
@@ -837,7 +875,7 @@ function update(dt){
  if(G.t>=G.nextBoss){G.nextBoss+=180;G.bossOn=spawn('boss');play('bossIn');if(P.lmood==='ok'&&!G.mom){gooseWarn('zoomies');G.txt.push({x:P.lx,y:P.ly-30,v:'BATH?! NO!',l:1.4,c:'#ff9fcb'});}}
 
  buildGrid();
- momUpdate(dt);
+ momUpdate(dt);shelUpdate(dt);
  const far=Math.hypot(W,H)*.9;
  for(const e of G.E){
   if(e.dead)continue;
@@ -941,6 +979,7 @@ function hdPups(){const S=HD.S;
  S.mom=[...Array(6)].map((_,i)=>hdBake(58,92,29,88,g=>drawMom(g,i/6*TAU,0,false),12));
  S.momK=[[.5,false],[1,false],[.5,true],[1,true]].map(([c,b])=>hdBake(58,92,29,88,g=>drawMom(g,0,c,b),12));}
 function hdBuild(){const S=HD.S;hdPups();
+ S.shel=[...Array(6)].map((_,i)=>hdBake(56,46,22,32,g=>drawShel(g,i<4?i/4*TAU:0,i<4?0:i===4?.5:1),10));
  for(const k in TYPES){const T=TYPES[k];S[k]=hdBake(T.w,T.h,T.w/2,T.h/2,g=>g.drawImage(T.s,-T.w/2,-T.h/2,T.w,T.h),k==='boss'?14:9);}
  for(const [k,w,h] of[['kibble',10,10],['treat',20,12],['goldbone',26,15],['bacon',24,12]])S[k]=hdBake(w,h,w/2,h/2,g=>g.drawImage(SPR[k],-w/2,-h/2,w,h),5);
  // props
@@ -1006,6 +1045,7 @@ function drawHDWorld(sx,sy){
  const pounce=P.lmood==='fight'&&P.ltype==='pounce';
  tall.push({b:S.beano[((P.step%(TAU*2)+TAU*2)%(TAU*2))/(TAU*2)*8|0],x:P.x,y:P.y,f:P.face,a:blink?.5:1,z:pounce?1:0});
  tall.push({b:S.lucy[((P.lstep%(TAU*2)+TAU*2)%(TAU*2))/(TAU*2)*8|0],x:P.lx+JIT,y:P.ly,f:P.lface,a:blink?.5:1,z:pounce?2:0});
+ if(G.shel){const S2=G.shel;tall.push({b:S.shel[S2.pose>.6?5:S2.pose>.2?4:((S2.step%TAU+TAU)%TAU)/TAU*4|0],x:S2.x,y:S2.y,f:S2.face});lights.push(['gold',S2.x,S2.y,30,120,.6]);}
  if(G.mom){const M=G.mom,c=M.c<.25?0:M.c<.75?.5:1,blow=M.ph==='kiss';tall.push({b:c?S.momK[(blow?2:0)+(c===1?1:0)]:S.mom[((M.step%TAU+TAU)%TAU)/TAU*6|0],x:M.x,y:M.y,f:1});lights.push(['pink',M.x,M.y,40,190,.9]);}
  const fy=o=>o.y+foot(o.b)+(o.z||0)*100;tall.sort((a,b)=>fy(a)-fy(b));
  for(const o of tall)shadow(o.b,o.x,o.y,o.f,o.b===S.lamp?.28:.34);
@@ -1055,6 +1095,8 @@ function pounceDust(){
   cx.strokeStyle='#ff7eb6';cx.lineWidth=3;cx.beginPath();const bx=P.x+Math.cos(-G.t*11)*14,by=P.y-4+Math.sin(-G.t*11)*8;cx.moveTo(bx-4,by-3);cx.lineTo(bx+4,by+3);cx.moveTo(bx+4,by-3);cx.lineTo(bx-4,by+3);cx.stroke();
   cx.fillStyle='#ffd36b';for(let k=0;k<3;k++){const a=G.t*5+k/3*TAU,sx2=P.x+Math.cos(a)*24,sy2=P.y-24+Math.sin(a)*6;cx.beginPath();for(let q=0;q<10;q++){const rr=q%2?2:5,aa=q/10*TAU-Math.PI/2;cx.lineTo(sx2+Math.cos(aa)*rr,sy2+Math.sin(aa)*rr);}cx.fill();}}
 function drawFx(){
+ for(const c of G.claws){const k=c.l/.28;cx.save();cx.translate(c.x,c.y);cx.scale(c.f,1);cx.rotate(c.a);cx.globalAlpha=Math.min(1,k*1.6);cx.strokeStyle='#fff8e6';cx.lineCap='round';
+  for(const o of[-9,0,9]){cx.lineWidth=3.2*k+.8;cx.beginPath();cx.arc(-10,o-4,34,-.9,.5*(1-k)+.2);cx.stroke();}cx.restore();}cx.globalAlpha=1;
  for(const h of G.hearts){cx.globalAlpha=Math.min(1,h.l*2);drawHeart(cx,h.x,h.y,6*h.s);}cx.globalAlpha=1;
  if(P.lmood==='fight'&&P.ltype!=='pounce'){const a=.35+.2*Math.sin(G.t*14);cx.strokeStyle=`rgba(255,126,182,${a})`;cx.lineWidth=2;cx.beginPath();cx.arc(P.lx,P.ly+2,P.lr+7,0,TAU);cx.stroke();
   if(P.ltype==='thief'){cx.save();cx.translate(P.lx+P.lface*9,P.ly-1);cx.rotate(G.t*3);cx.drawImage(SPR.ball,-4.5,-4.5,9,9);cx.restore();}
@@ -1111,6 +1153,8 @@ function draw(){
  if(party){cx.globalCompositeOperation='lighter';[[255,111,174],[255,211,107],[79,125,255]].forEach(([r,g,b],i)=>{const a=beat*.35+i*2.1,x=P.x+Math.cos(a)*W*.28,y=P.y+Math.sin(a*1.3)*H*.28,gr=cx.createRadialGradient(x,y,0,x,y,170);gr.addColorStop(0,`rgba(${r},${g},${b},.22)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);cx.fillStyle=gr;cx.fillRect(x-170,y-170,340,340);});cx.globalCompositeOperation='source-over';}
  const blink=P.inv>0&&!G.mom&&(G.t*30|0)%2;
  const drawM=()=>{const M=G.mom;cx.save();cx.translate(M.x,M.y);cx.fillStyle='#00000055';cx.beginPath();cx.ellipse(0,0,14,4,0,0,TAU);cx.fill();drawMom(cx,M.step,M.c,M.ph==='kiss');cx.restore();};
+ const drawS=()=>{const S=G.shel;cx.save();cx.translate(S.x,S.y);const gl=cx.createRadialGradient(0,-2,4,0,-2,40);gl.addColorStop(0,'rgba(255,225,130,.28)');gl.addColorStop(1,'rgba(255,225,130,0)');cx.fillStyle=gl;cx.fillRect(-40,-42,80,80);cx.fillStyle='#00000055';cx.beginPath();cx.ellipse(0,12,15,4,0,0,TAU);cx.fill();cx.scale(S.face*1.12,1.12);drawShel(cx,S.step,S.pose);cx.restore();};
+ if(G.shel&&G.shel.y<=P.y)drawS();
  if(G.mom&&G.mom.y<=P.y)drawM();
  const drawB=()=>{cx.save();cx.translate(P.x,P.y);if(blink)cx.globalAlpha=.5;cx.fillStyle='#00000055';cx.beginPath();cx.ellipse(0,15,15,4,0,0,TAU);cx.fill();cx.scale(P.face,1);drawHero(cx,P.step,Math.sin(P.step*.5)*1.2,Math.sin(G.t*6)*2);cx.restore();};
  const jit=JIT=P.lmood==='warn'?rnd(-1.6,1.6):0;
@@ -1119,6 +1163,7 @@ function draw(){
   pounceDust();}
  else if(P.ly+2<P.y){drawL();drawB();}else{drawB();drawL();}
  if(G.mom&&G.mom.y>P.y)drawM();
+ if(G.shel&&G.shel.y>P.y)drawS();
  drawFx();
  cx.restore();
  const dk=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.hypot(W,H)*.6);const dawn=clamp((G.t-540)/60,0,1);
@@ -1158,6 +1203,7 @@ function hud(){
  patienceHud();
  if(P.lmood!=='ok'){cx.textAlign='center';cx.textBaseline='top';cx.font='700 16px "Alegreya Sans",sans-serif';cx.fillStyle='#ff9fcb';cx.fillText(P.lmood==='warn'?'Lady Goose is getting grumpy… stand still beside her':TANTRUMS[P.ltype].hud,W/2,70);}
  if(G.mom){cx.textAlign='center';cx.textBaseline='top';cx.font='800 28px "Grenze Gotisch",serif';cx.fillStyle='#ff9fcb';cx.fillText("Mommy's kisses!",W/2,P.lmood!=='ok'?92:70);}
+ if(G.shel&&G.shel.ph!=='out'){cx.textAlign='center';cx.textBaseline='top';cx.font='800 26px "Grenze Gotisch",serif';cx.fillStyle='#e3c75a';cx.fillText('Sheldorini to the rescue!',W/2,(P.lmood!=='ok'?92:70)+(G.mom?32:0));}
  if(AUTO){cx.textAlign='center';cx.textBaseline='bottom';cx.font='700 15px "Alegreya Sans",sans-serif';cx.fillStyle='#ffd36b';cx.fillText(`Spectating · the computer is playing · ${TV?'OK':'P or Esc'} to pause · nothing is saved`,W/2,G.bossOn&&!G.bossOn.dead?H-36:H-12);}
  cx.textBaseline='alphabetic';
  if(joy&&joy.on){cx.strokeStyle='#f3f0e644';cx.lineWidth=2;cx.beginPath();cx.arc(joy.ox,joy.oy,50,0,TAU);cx.stroke();const dx=joy.x-joy.ox,dy=joy.y-joy.oy,m=Math.hypot(dx,dy),k=m>50?50/m:1;cx.fillStyle='#ffd36b66';cx.beginPath();cx.arc(joy.ox+dx*k,joy.oy+dy*k,20,0,TAU);cx.fill();}
@@ -1430,6 +1476,7 @@ const CXLIST=[
  [{id:'f:beano',name:'Sir Beano',kind:'Hero',always:1,img:()=>cxImg(SPR.beano),lore:'Bravest bichon of the household, in a knight\'s helmet and a blue cape. He fears nothing in the yard except, possibly, Bath Time.',stats:()=>[['Breed','Bichon Frisé'],['Weight','18 lb'],['Title','Knight of the Courtyard']]},
   {id:'f:goose',name:'Lady Goose',kind:'Hero',always:1,img:()=>cxImg(SPR.lucy),lore:'A maltese puppy, small but fearless, with a pink bow. She throws every other tennis ball. Her patience runs low when she is hungry, when Beano runs her ragged, or when she gets bitten, and then she throws a tantrum: a pounce, the zoomies, a sit-in, stealing the ball or a yapping fit. Stand still beside her when she grumbles and she may settle down.',stats:()=>[['Breed','Maltese'],['Weight','8 lb'],['Tantrums thrown',CX.seen['x:tantrum']||0],['Calmed by Beano',CX.seen['x:calm']||0],['Calmed by Mommy',CX.seen['x:momcalm']||0],['Title','Lady of the Lawn']]},
   ...['chup','booty','bin'].map(k=>{const H=HEROES[k];return {id:'c:'+k,name:H.name,kind:'Hero',img:()=>cxImg(heroPic(k)),lore:H.lore,how:'Unlock: '+H.need,stats:()=>[['Breed',H.breed],['Weight',H.lb+' lb'],['Colour',{chup:'Blue',booty:'Red',bin:'Pink'}[k]],['Starts with','Tennis ball and '+UP[H.start].name]]};}),
+  {id:'f:shel',name:'Sheldorini',kind:'Friend',img:()=>cxImg(mk(50,44,g=>{g.translate(22,30);drawShel(g,0,0);})),lore:'The family cat: sleek, black, gold-eyed and entirely unimpressed. Every so often he strolls into the yard, swats the pests out of his way with a flurry of claws, and strolls back out again. He would like it known that he is not helping. He just happened to be passing.',how:'He comes when he feels like it.',stats:n=>[['Kind','Black cat'],['Visits','Every minute or two'],['Swipes for','About 3 seconds'],['Visits seen',n]]},
   {id:'f:mom',name:'Mommy',kind:'Friend',img:()=>cxImg(SPR.mom),lore:'When the pups are low on health she rushes in, shoos the pests away and kisses them better. She can even calm a tantrum.',how:"She comes when the pups need her most.",stats:n=>[['Heals','45% of max health'],['Comes at',`under ${Math.round(DF().momAt*100)}% health`],['Back after',`${DF().mom} seconds`],['Visits',n]]},
   {id:'t:kibble',name:'Kibble',kind:'Treat',img:()=>cxImg(SPR.kibble),lore:'Dropped by the smallest pests. Every crunchy piece fills the level bar a little.',how:'Pick one up to learn more.',stats:n=>[['Worth','1'],['Collected',n]]},
   {id:'t:treat',name:'Bone treat',kind:'Treat',img:()=>cxImg(SPR.treat),lore:'A proper biscuit bone, left behind by bigger pests or bundled from loose kibble.',how:'Pick one up to learn more.',stats:n=>[['Worth','2 to 9'],['Collected',n]]},
@@ -1442,6 +1489,7 @@ CXLIST.push(Object.keys(TRINK).map(k=>({id:'k:'+k,name:TRNAME[k],kind:'Trinket',
 const CXTABS=['Pests','Gifts','Treats & friends','Trinkets'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.35','Dec 15, 2026','Sheldorini',['Sheldorini the black cat now drops by every minute or two. He trots up beside the pups and swipes the nearby pests away with big claw slashes, then strolls off.','He comes a little more often on Easy and less often on Hard.','He has his own entry in the Bestiary under Treats & friends.']],
  ['1.34','Dec 15, 2026','Difficulty',['A Difficulty setting on the main menu: Easy, Medium or Hard. Medium is the game as it was.','Easy: fewer, softer and slower pests, bites do half damage, Mommy comes more often, and Lady Goose stays patient longer.','Hard: more pests, tougher and faster, bites hurt more, and Mommy comes less often.','Each difficulty keeps its own longest watch. Pups, trinkets and the Bestiary unlock on any difficulty.']],
  ['1.33','Dec 15, 2026','Bootybutt\'s white face',['Bootybutt\'s muzzle and brows are whiter, as in real life.']],
  ['1.32','Dec 15, 2026','New pups to unlock',['Defend the yard now asks who leads the run. Lady Goose comes along with every pup.','Chupston T. Bosworth, a 25 lb terrier mix in blue: unlock him by holding the yard for 5 minutes in one run. He is big and sturdy, and starts with the Big bark too.','Bootybutt, a 15 lb miniature dachshund in red: unlock him by chasing off Bath Time. His weapons hit harder, and he starts with the Squeaky toys too.','The Binster, a 10 lb miniature dachshund in pink: unlock her by reaching level 20 in one run. She is quick, pulls treats in from farther away, and starts with the Bone rain too.','Locked pups show their goal and your progress, and each one has a Bestiary entry.']],
