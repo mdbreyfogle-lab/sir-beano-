@@ -222,54 +222,68 @@ const HEROES={
  beano:{name:'Sir Beano',short:'Sir Beano',he:'he',breed:'Bichon Frisé',lb:18,col:'#4f7dff',start:null,perk:'The original Knight of the Courtyard. Starts with the tennis ball.'},
  chup:{name:'Chupston T. Bosworth',short:'Chupston',he:'he',breed:'Terrier mix',lb:25,col:'#4f7dff',sc:1.1,start:'nova',perk:'Big and sturdy: +40 health, and pests bite 10% softer, but he is a little slower. Starts with the Big bark too.',
   need:'Hold the yard for 5 minutes in one run.',prog:()=>`Longest watch: ${fmt(+store.get('sb-best')||0)}`,
-  coat:{base:'#b8905e',dark:'#86663f',light:'#e2cda4',nose:'#2a1f1a'},
-  lore:'Twenty-five pounds of scruffy terrier mix and the biggest of the bunch. Chupston T. Bosworth never hurries, never worries, and never lets a pest past him. His bark rattles the fence.'},
+  coat:{base:'#ead9b4',dark:'#c9a46e',light:'#faf4e6',nose:'#1c1614'},
+  lore:'Twenty-five pounds of scruffy, sandy terrier mix, with flyaway ears and the happiest grin in the yard. Chupston T. Bosworth never hurries, never worries, and never lets a pest past him. His bark rattles the fence.'},
  booty:{name:'Bootybutt',short:'Bootybutt',he:'he',breed:'Miniature dachshund',lb:15,col:'#e5484d',sc:.95,start:'orbit',perk:'Every weapon hits 10% harder. Starts with the Squeaky toys too.',
   need:'Chase off Bath Time, the boss.',prog:()=>CX.seen['e:boss']?'Done!':'Bath Time arrives at 3:00.',
-  coat:{base:'#a9572c',dark:'#7b3a1b',light:'#cf8150',nose:'#241812'},
-  lore:'A long, low, fifteen-pound miniature dachshund with a very proud back end. Bootybutt waddles into every fight squeaking a toy, and leaves it squeaking too.'},
+  harness:1,coat:{base:'#8a5433',dark:'#5e3520',light:'#b28763',muzzle:'#a69c94',frost:'#b9aea4',paw:'#d6c3a4',nose:'#191313'},
+  lore:'A long, low, fifteen-pound miniature dachshund with a distinguished grey muzzle, big soulful eyes and his trusty red harness. Bootybutt waddles into every fight squeaking a toy, and leaves it squeaking too.'},
  bin:{name:'The Binster',short:'The Binster',he:'she',breed:'Miniature dachshund',lb:10,col:'#ff7eb6',sc:.84,girl:1,start:'zap',perk:'Small and speedy: 12% faster, and she pulls treats in from 30% farther away. Starts with the Bone rain too.',
   need:'Reach level 20 in one run.',prog:()=>`Highest level so far: ${CX.seen['x:lvl']||0}`,
-  coat:{base:'#2f2521',dark:'#1d1613',light:'#4a3a33',tan:'#c4803f',nose:'#151010'},
-  lore:'Ten pounds of miniature dachshund and the boss of everybody. The Binster is the smallest pup in the yard and the fastest, and the bones always seem to fall exactly where she wants them.'}};
+  coat:{base:'#b8642c',dark:'#8a4520',light:'#d08a55',muzzle:'#b07a55',frost:'#d9b89c',nose:'#161111'},
+  lore:'Ten pounds of ginger miniature dachshund and the boss of everybody. The Binster is the smallest pup in the yard and the fastest, and the bones always seem to fall exactly where she wants them.'}};
 let HERO=HEROES[store.get('sb-hero')]?store.get('sb-hero'):'beano';
 const heroOpen=k=>k==='beano'||!!CX.seen['c:'+k];
 function drawHero(g,step,bob,wav,k=HERO){if(k==='beano'||!HEROES[k])return drawBeano(g,step,bob,wav);const H=HEROES[k];g.save();g.translate(0,14*(1-H.sc));g.scale(H.sc,H.sc);
  if(k==='chup')drawTerrier(g,step,bob,wav,H);else drawDoxie(g,step,bob,wav,H);g.restore();}
 function bandana(g,c,x,y,s){g.fillStyle=c;g.beginPath();g.moveTo(x-3*s,y-2*s);g.lineTo(x+4*s,y);g.lineTo(x,y+6.5*s);g.closePath();g.fill();g.fillStyle=shade(c,-.25);g.beginPath();g.moveTo(x-3*s,y-2*s);g.lineTo(x+4*s,y);g.lineTo(x+3.4*s,y+1.4*s);g.lineTo(x-2.6*s,y-.4*s);g.closePath();g.fill();
  g.fillStyle='rgba(255,255,255,.8)';for(const [dx,dy] of[[-.5,1],[1.6,2.4],[.4,4]]){g.beginPath();g.arc(x+dx*s,y+dy*s,.55*s,0,TAU);g.fill();}}
-function drawDoxie(g,step,bob,wav,H){const C=H.coat,lg=Math.sin(step)*1.8,b=bob,T=C.tan||C.light;
- g.strokeStyle=C.dark;g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(-15,-1+b);g.quadraticCurveTo(-20,-3+b,-22,-8+b+wav*.3);g.stroke();
- g.fillStyle=C.dark;g.beginPath();g.roundRect(-12.5,4+b,3.6,9.5-b+lg,1.6);g.roundRect(6.5,4+b,3.6,9.5-b-lg,1.6);g.fill();
+function drawDoxie(g,step,bob,wav,H){const C=H.coat,lg=Math.sin(step)*1.8,b=bob,far=shade(C.base,-.18),paw=C.paw||C.light;
+ g.strokeStyle=C.base;g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(-15,-1+b);g.quadraticCurveTo(-20,-2.5+b,-22.5,-7.5+b+wav*.3);g.stroke();
+ g.fillStyle=far;g.beginPath();g.roundRect(-12.5,4+b,3.6,9.5-b+lg,1.6);g.roundRect(6.5,4+b,3.6,9.5-b-lg,1.6);g.fill();
  g.fillStyle=C.base;g.beginPath();g.roundRect(-17,-4.5+b,31,12,6);g.fill();
- g.fillStyle=C.light;g.beginPath();g.ellipse(-1,6.4+b,11,2,0,0,TAU);g.fill();
+ g.fillStyle=shade(C.base,.12);g.beginPath();g.ellipse(-3,-2.6+b,11,2,0,0,TAU);g.fill();
+ g.fillStyle=C.light;g.beginPath();g.ellipse(-1,6.4+b,11,1.9,0,0,TAU);g.fill();
  g.fillStyle=C.base;g.beginPath();g.roundRect(-15.5,4+b,3.8,10-b-lg,1.6);g.roundRect(9.5,4+b,3.8,10-b+lg,1.6);g.fill();
- g.fillStyle=C.tan?T:C.dark;g.beginPath();g.ellipse(-13.6,13.8-lg,2.4,1.2,0,0,TAU);g.ellipse(11.4,13.8+lg,2.4,1.2,0,0,TAU);g.fill();
- g.fillStyle=C.tan?T:C.base;g.beginPath();g.ellipse(11.5,2.5+b,4.4,4.8,0,0,TAU);g.fill();
- g.fillStyle=C.base;g.beginPath();g.ellipse(13,-3+b,4.2,4.4,-.5,0,TAU);g.ellipse(16.5,-6+b,5.4,4.8,0,0,TAU);g.fill();
- g.fillStyle=C.tan?T:C.base;g.beginPath();g.ellipse(22.5,-4+b,5.2,2.7,.12,0,TAU);g.fill();g.fillStyle=C.base;g.beginPath();g.ellipse(21.5,-5.5+b,4.6,1.8,.05,0,TAU);g.fill();
- g.fillStyle=C.nose;g.beginPath();g.arc(27.3,-4.3+b,1.35,0,TAU);g.fill();g.strokeStyle=C.dark;g.lineWidth=.6;g.beginPath();g.moveTo(26.6,-2.4+b);g.quadraticCurveTo(24,-1.6+b,22.5,-2.6+b);g.stroke();
- if(C.tan){g.fillStyle=T;g.beginPath();g.arc(18.2,-9.2+b,1,0,TAU);g.fill();}
- g.fillStyle='#1a1410';g.beginPath();g.arc(18.5,-7.4+b,1.35,0,TAU);g.fill();g.fillStyle='#fff';g.fillRect(18.2,-8.3+b,.7,.7);
- if(H.girl){g.strokeStyle='#1a1410';g.lineWidth=.45;g.beginPath();g.moveTo(19.3,-8.4+b);g.lineTo(20.3,-9.3+b);g.moveTo(18.7,-8.7+b);g.lineTo(19.3,-9.8+b);g.stroke();}
- g.fillStyle=C.dark;g.beginPath();g.ellipse(13.8,-3.6+b,2.7,5.8,.18,0,TAU);g.fill();g.fillStyle=shade(C.dark,.12);g.beginPath();g.ellipse(13.4,-4.4+b,1.5,4.2,.18,0,TAU);g.fill();
- bandana(g,H.col,10.5,-.4+b,.95);
- if(H.girl){g.fillStyle=H.col;g.beginPath();g.ellipse(13.2,-10+b,2.2,1.3,-.5,0,TAU);g.ellipse(16.2,-10.6+b,2.2,1.3,.5,0,TAU);g.fill();g.fillStyle=shade(H.col,-.25);g.beginPath();g.arc(14.7,-10.3+b,.9,0,TAU);g.fill();}}
-function drawTerrier(g,step,bob,wav,H){const C=H.coat,lg=Math.sin(step)*2.2,b=bob;
- g.strokeStyle=C.dark;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(-12,-5+b);g.quadraticCurveTo(-15,-10+b,-14,-15+b+wav*.4);g.stroke();
- g.fillStyle=C.dark;g.beginPath();g.roundRect(-9.5,2+b,4.2,12-b+lg,1.8);g.roundRect(7,2+b,4.2,12-b-lg,1.8);g.fill();
- const tuft=(x0,x1,y,d)=>{g.beginPath();g.moveTo(x0,y);for(let x=x0;x<x1;x+=2.5){g.lineTo(x+1.25,y+d);g.lineTo(x+2.5,y);}g.closePath();g.fill();};
- g.fillStyle=C.base;g.beginPath();g.roundRect(-14,-8+b,27,14,6);g.fill();tuft(-12,10,-7.6+b,-2.2);tuft(-11,9,5.6+b,2.4);
- g.fillStyle=C.light;g.beginPath();g.ellipse(-1,4.5+b,9,2,0,0,TAU);g.fill();
- g.fillStyle=C.base;g.beginPath();g.roundRect(-12.5,2+b,4.4,12.4-b-lg,1.8);g.roundRect(9.5,2+b,4.4,12.4-b+lg,1.8);g.fill();
- g.fillStyle=C.light;g.beginPath();g.ellipse(-10.3,14-lg,2.7,1.3,0,0,TAU);g.ellipse(11.7,14+lg,2.7,1.3,0,0,TAU);g.fill();
- g.fillStyle=C.base;g.beginPath();g.roundRect(8,-18+b,13,13,5);g.ellipse(10,-4+b,5,6,0,0,TAU);g.fill();
- g.fillStyle=C.light;g.beginPath();g.roundRect(16.5,-12.5+b,9,6.4,2.6);g.fill();g.fillStyle=C.light;tuft(16.5,25,-6.4+b,2.4);
- g.fillStyle=C.nose;g.beginPath();g.roundRect(23.6,-12.8+b,2.8,2.4,1);g.fill();
- g.fillStyle='#1a1410';g.beginPath();g.arc(18.4,-13.2+b,1.5,0,TAU);g.fill();g.fillStyle='#fff';g.fillRect(18,-14.2+b,.8,.8);
- g.strokeStyle=C.light;g.lineWidth=1.3;g.beginPath();g.moveTo(16.4,-15.6+b);g.lineTo(20.4,-15.8+b);g.stroke();
- g.fillStyle=C.dark;g.beginPath();g.moveTo(9,-16+b);g.lineTo(12.5,-22+b);g.lineTo(16,-16.5+b);g.quadraticCurveTo(15.5,-13.5+b,13,-13+b);g.closePath();g.fill();
- bandana(g,H.col,11,-2+b,1.15);}
+ g.fillStyle=paw;g.beginPath();g.ellipse(-13.4,13.9-lg,2.5,1.2,0,0,TAU);g.ellipse(11.6,13.9+lg,2.5,1.2,0,0,TAU);g.fill();
+ g.fillStyle=C.base;g.beginPath();g.ellipse(11.5,2.5+b,4.6,5,0,0,TAU);g.ellipse(13,-3+b,4.2,4.4,-.5,0,TAU);g.ellipse(16.5,-6+b,5.4,4.9,0,0,TAU);g.fill();
+ g.fillStyle=C.frost;g.globalAlpha=.75;g.beginPath();g.ellipse(17.2,-9.4+b,3.6,1.5,-.15,0,TAU);g.fill();g.globalAlpha=1;
+ g.fillStyle=C.muzzle;g.beginPath();g.ellipse(22.6,-4.2+b,5.4,2.8,.1,0,TAU);g.fill();g.fillStyle=shade(C.muzzle,.12);g.beginPath();g.ellipse(21.6,-5.6+b,4.4,1.5,.05,0,TAU);g.fill();
+ g.fillStyle=C.nose;g.beginPath();g.ellipse(27.4,-4.6+b,1.8,1.55,0,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(27,-5.3+b,.45,0,TAU);g.fill();
+ g.strokeStyle=shade(C.muzzle,-.35);g.lineWidth=.6;g.beginPath();g.moveTo(26.4,-2.6+b);g.quadraticCurveTo(24,-1.7+b,22,-2.8+b);g.stroke();
+ g.fillStyle=C.frost;g.globalAlpha=.55;g.beginPath();g.arc(18.6,-7.4+b,2.5,0,TAU);g.fill();g.globalAlpha=1;
+ g.fillStyle='#3a2317';g.beginPath();g.arc(18.6,-7.4+b,1.75,0,TAU);g.fill();g.fillStyle='#120c09';g.beginPath();g.arc(18.9,-7.4+b,1.05,0,TAU);g.fill();g.fillStyle='#fff';g.fillRect(18.6,-8.5+b,.8,.8);
+ if(H.girl){g.strokeStyle='#1a1410';g.lineWidth=.45;g.beginPath();g.moveTo(19.6,-8.9+b);g.lineTo(20.6,-9.8+b);g.moveTo(18.9,-9.2+b);g.lineTo(19.4,-10.3+b);g.stroke();}
+ g.fillStyle=C.dark;g.beginPath();g.moveTo(12.2,-9.5+b);g.quadraticCurveTo(16.4,-9.6+b,15.6,-3+b);g.quadraticCurveTo(15.4,2.4+b,12.8,2.6+b);g.quadraticCurveTo(10.6,1.6+b,11,-3+b);g.quadraticCurveTo(10.8,-8+b,12.2,-9.5+b);g.fill();
+ g.strokeStyle=shade(C.dark,.18);g.lineWidth=.6;g.beginPath();g.moveTo(13.4,-7.5+b);g.quadraticCurveTo(14.4,-3+b,13.2,1+b);g.stroke();
+ if(H.harness){const hc=H.col,ed='#1c1414';for(const [w,c] of[[3.4,ed],[2.4,hc]]){g.strokeStyle=c;g.lineWidth=w;g.lineCap='butt';g.beginPath();g.moveTo(9.5,-5.5+b);g.quadraticCurveTo(14.5,-.5+b,12,6.6+b);g.moveTo(5.5,-4.6+b);g.lineTo(6,6.6+b);g.stroke();}
+  g.fillStyle=shade(hc,.25);g.globalAlpha=.5;for(let y=-3;y<6;y+=2){g.fillRect(5.2,y+b,1.2,.6);}g.globalAlpha=1;}
+ else bandana(g,H.col,10.5,-.4+b,.95);
+ if(H.girl){g.fillStyle=H.col;g.beginPath();g.ellipse(12.4,-10.4+b,2.2,1.3,-.5,0,TAU);g.ellipse(15.4,-11+b,2.2,1.3,.5,0,TAU);g.fill();g.fillStyle=shade(H.col,-.25);g.beginPath();g.arc(13.9,-10.7+b,.9,0,TAU);g.fill();}}
+function drawTerrier(g,step,bob,wav,H){const C=H.coat,lg=Math.sin(step)*2.2,b=bob,far=shade(C.base,-.12);
+ const tuft=(x0,x1,y,d,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(x0,y);for(let x=x0;x<x1;x+=2.2){g.lineTo(x+1.1,y+d*(.7+.3*Math.sin(x*1.7)));g.lineTo(x+2.2,y);}g.closePath();g.fill();};
+ g.strokeStyle=C.base;g.lineWidth=3.4;g.lineCap='round';g.beginPath();g.moveTo(-12,-5+b);g.quadraticCurveTo(-15,-10+b,-13.5,-15+b+wav*.4);g.stroke();
+ g.fillStyle=C.dark;g.beginPath();g.arc(-13.5,-15.6+b+wav*.4,1.8,0,TAU);g.fill();
+ g.fillStyle=far;g.beginPath();g.roundRect(-9.5,2+b,4.4,12-b+lg,2);g.roundRect(7,2+b,4.4,12-b-lg,2);g.fill();
+ g.fillStyle=C.base;g.beginPath();g.roundRect(-14,-8+b,27,14,6.5);g.fill();tuft(-12,11,-7.4+b,-2.4,C.base);tuft(-11,9,5.4+b,2.6,C.base);
+ g.fillStyle=C.dark;g.globalAlpha=.35;g.beginPath();g.ellipse(-3,-6.5+b,9,1.6,0,0,TAU);g.fill();g.globalAlpha=1;
+ g.fillStyle=C.light;g.beginPath();g.ellipse(9.5,0+b,5,6.5,0,0,TAU);g.fill();tuft(5.5,13,5.5+b,2.6,C.light);
+ g.fillStyle=C.base;g.beginPath();g.roundRect(-12.5,2+b,4.6,12.4-b-lg,2);g.roundRect(9.5,2+b,4.6,12.4-b+lg,2);g.fill();
+ g.strokeStyle=shade(C.base,-.1);g.lineWidth=.6;g.beginPath();for(const x of[-11,11.5]){g.moveTo(x-1.4,6+b);g.lineTo(x-1.8,8.5+b);g.moveTo(x+1.4,7+b);g.lineTo(x+1.8,9.5+b);}g.stroke();
+ g.fillStyle=C.light;g.beginPath();g.ellipse(-10.2,14-lg,2.8,1.3,0,0,TAU);g.ellipse(11.8,14+lg,2.8,1.3,0,0,TAU);g.fill();
+ g.fillStyle=C.base;g.beginPath();g.ellipse(14.5,-11+b,7.6,7.2,0,0,TAU);g.fill();tuft(9,19,-17.4+b,-1.6,C.base);
+ const ew=wav*.15;g.fillStyle=C.base;g.beginPath();g.moveTo(9.2,-15.5+b);g.quadraticCurveTo(8.6,-21+b,10.6+ew,-24+b);g.quadraticCurveTo(14.2,-21.8+b,15.8,-17+b);g.closePath();g.fill();
+ g.fillStyle=C.dark;g.beginPath();g.moveTo(10.6+ew,-24+b);g.quadraticCurveTo(8.2+ew,-23.4+b,7.4+ew,-21.4+b);g.quadraticCurveTo(9.6,-21.2+b,11.6,-22.2+b);g.closePath();g.fill();
+ g.strokeStyle=C.dark;g.lineWidth=.5;g.beginPath();g.moveTo(7.6+ew,-21.6+b);g.lineTo(6.2+ew,-21.4+b);g.moveTo(8.6+ew,-23+b);g.lineTo(7.6+ew,-24.6+b);g.moveTo(10.4+ew,-24+b);g.lineTo(10.6+ew,-25.8+b);g.stroke();
+ g.strokeStyle=shade(C.base,-.12);g.beginPath();g.moveTo(11,-17+b);g.quadraticCurveTo(10.8,-20+b,11.4,-21.6+b);g.stroke();
+ g.fillStyle=C.light;g.beginPath();g.ellipse(21,-9+b,5.4,4,.08,0,TAU);g.fill();tuft(16.5,25,-5.8+b,3.2,C.light);
+ g.strokeStyle=shade(C.base,-.08);g.lineWidth=.6;g.beginPath();g.moveTo(17,-12.6+b);g.lineTo(15.4,-14+b);g.moveTo(19,-12.8+b);g.lineTo(18.6,-14.8+b);g.stroke();
+ g.fillStyle='#2a1a14';g.beginPath();g.moveTo(20,-7.6+b);g.quadraticCurveTo(23.2,-6.8+b,25.6,-8+b);g.quadraticCurveTo(24.6,-4.6+b,21.4,-5+b);g.closePath();g.fill();
+ g.fillStyle='#e0708f';g.beginPath();g.ellipse(22.3,-5.2+b,1.9,1.4,.3,0,TAU);g.fill();g.strokeStyle='#c4567a';g.lineWidth=.4;g.beginPath();g.moveTo(22.3,-6+b);g.lineTo(22.4,-4.4+b);g.stroke();
+ g.fillStyle=C.nose;g.beginPath();g.ellipse(25.6,-10.6+b,1.9,1.6,0,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(25.2,-11.3+b,.45,0,TAU);g.fill();
+ g.fillStyle='#2a1a14';g.beginPath();g.arc(18.2,-12.8+b,1.95,0,TAU);g.fill();g.fillStyle='#4a2c1c';g.beginPath();g.arc(18.4,-12.8+b,1.35,0,TAU);g.fill();g.fillStyle='#0f0a08';g.beginPath();g.arc(18.6,-12.8+b,.8,0,TAU);g.fill();g.fillStyle='#fff';g.fillRect(18.2,-13.9+b,.8,.8);
+ g.strokeStyle=C.base;g.lineWidth=1.1;g.beginPath();g.moveTo(15.8,-15.4+b);g.lineTo(18.6,-15.9+b);g.lineTo(20.6,-15.2+b);g.stroke();
+ bandana(g,H.col,10.5,-1.5+b,1.15);}
 function drawBeano(g,step,bob,wav,K=LOOK.beano){
  const lg=Math.sin(step)*2.5,hc=lc(K.headC),bc=lc(K.bodyC),ac=lc(K.accC),TA={s:1,side:1,n:[10.5,3.5+bob],b:[-4,-2+bob],w:[-1,-6+bob],h:[11,-22+bob-(K.head==='none'||K.head==='flower'?0:6)]};
  trinket(g,K.trink,lc(K.trinkC),TA,'back');
