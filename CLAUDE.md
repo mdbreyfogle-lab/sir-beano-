@@ -33,7 +33,7 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
 - Input must keep working with keyboard, touch, gamepad and the TV remote D-pad. The app bridge calls
   `tvButton`, `tvStick`, `tvBack`, `tvPause` and `sbIdle`: keep those names and what they return.
 - Saves go through `store`, which uses the app's `window.SirBeanoApp` when present and `localStorage` otherwise.
-  Keys: `sb-best`, `sb-music`, `sb-sfx`, `sb-hd` (`'1'` = HD-2D graphics; Classic is the default), `sb-hdq` (the HD-2D quality step, 0–2), `sb-look` (outfits, JSON `{beano:{head,headC,…},lucy:{…},mom:{…}}`), and `sb-codex` (the Bestiary unlocks and counts, JSON `{id: count}`).
+  Keys: `sb-best` (the Medium record; `sb-best-easy` and `sb-best-hard` for the others), `sb-diff` (`easy`/`med`/`hard`), `sb-music`, `sb-sfx`, `sb-hd` (`'1'` = HD-2D graphics; Classic is the default), `sb-hdq` (the HD-2D quality step, 0–2), `sb-look` (outfits, JSON `{beano:{head,headC,…},lucy:{…},mom:{…}}`), and `sb-codex` (the Bestiary unlocks and counts, JSON `{id: count}`).
   `sb-codex` also keeps tallies that aren't entries: `x:tantrum`, `x:calm` and `x:momcalm`.
   Trinket unlocks are `k:<id>` entries in `sb-codex`, set when the lifetime pest count (the sum of the `e:` counts, `CX.pests`) reaches `TRINK[id]`.
 - Graphics: `draw()` is the Classic renderer. With `opt.hd` it hands off to `drawHD()` (the `HD` object): a tilted
@@ -53,6 +53,8 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
   in the HD-2D bake. Unlocks are `c:<id>` entries in `sb-codex`, set by `heroUnlock()`: Chupston at 5:00 in one run, Bootybutt for chasing
   off Bath Time, the Binster at level 20 (`x:lvl` keeps the highest level). Their sprites are `drawTerrier()` and `drawDoxie()` with the
   coat colours in each `HEROES` entry. Dress up and the menu lawn still show Sir Beano.
+- Difficulty: `DIFF` holds each level's multipliers (spawns, pest health, damage, speed, swarms, Mommy's timing, Goose's patience);
+  `DF()` reads the run's level from `G.diff`. Medium is all 1s, the original game. It changes only on the main menu.
 - Lady Goose's tantrums: patience `P.pat` drains in `gooseTick`; `gooseWarn` → `gooseFight` (types in `TANTRUMS`) →
   `gooseEnd` (the roar), or `gooseCalm` when Beano stands still beside her or Mommy arrives. Tantrums are never lethal.
 - Characters drawn from the owner's family: Beano, Lady Goose and "Mommy" (the owner's wife, who comes in at low

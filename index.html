@@ -153,7 +153,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.33';
+const GAME_VERSION='1.34';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -221,7 +221,7 @@ function fluff(g,x,y,r){g.fillStyle='#d9d1c1';g.beginPath();g.arc(x+1,y+1.5,r,0,
 const HEROES={
  beano:{name:'Sir Beano',short:'Sir Beano',he:'he',breed:'Bichon Frisé',lb:18,col:'#4f7dff',start:null,perk:'The original Knight of the Courtyard. Starts with the tennis ball.'},
  chup:{name:'Chupston T. Bosworth',short:'Chupston',he:'he',breed:'Terrier mix',lb:25,col:'#4f7dff',sc:1.1,start:'nova',perk:'Big and sturdy: +40 health, and pests bite 10% softer, but he is a little slower. Starts with the Big bark too.',
-  need:'Hold the yard for 5 minutes in one run.',prog:()=>`Longest watch: ${fmt(+store.get('sb-best')||0)}`,
+  need:'Hold the yard for 5 minutes in one run.',prog:()=>`Longest watch: ${fmt(bestAny())}`,
   coat:{base:'#ead9b4',dark:'#c9a46e',light:'#faf4e6',nose:'#1c1614'},
   lore:'Twenty-five pounds of scruffy, sandy terrier mix, with flyaway ears and the happiest grin in the yard. Chupston T. Bosworth never hurries, never worries, and never lets a pest past him. His bark rattles the fence.'},
  booty:{name:'Bootybutt',short:'Bootybutt',he:'he',breed:'Miniature dachshund',lb:15,col:'#e5484d',sc:.95,start:'orbit',perk:'Every weapon hits 10% harder. Starts with the Squeaky toys too.',
@@ -533,11 +533,18 @@ const UP={
 
 const ICON={};for(const k in UP){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(UP[k].icon.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" '));ICON[k]=im;}
 
+/* ---------- difficulty: chosen on the main menu (saved as 'sb-diff'), fixed for a run in G.diff. Medium is the original game. ---------- */
+const DIFF={easy:{name:'Easy',sp:.6,hp:.65,dmg:.5,spd:.85,sw:.6,mom:45,momAt:.45,pat:.65},
+ med:{name:'Medium',sp:1,hp:1,dmg:1,spd:1,sw:1,mom:75,momAt:.3,pat:1},
+ hard:{name:'Hard',sp:1.35,hp:1.3,dmg:1.4,spd:1.1,sw:1.3,mom:100,momAt:.25,pat:1.2}};
+let DIFFK=DIFF[store.get('sb-diff')]?store.get('sb-diff'):'med';
+const DF=()=>DIFF[(G&&G.diff)||DIFFK];
+const bestKey=d=>d==='med'?'sb-best':'sb-best-'+d,getBest=d=>+store.get(bestKey(d))||0,bestAny=()=>Math.max(...Object.keys(DIFF).map(getBest));
 /* ---------- state ---------- */
 let AUTO=false,autoT=0;const AI={x:0,y:0};let G,P,state='menu',keys=new Set(),joy=null,last=performance.now();
 function newGame(){
  P={x:0,y:0,r:12,hp:100,max:100,spd:150,face:1,inv:0,step:0,lx:-24,ly:6,lr:8,lstep:0,lface:1,lmood:'ok',lmT:0,lbite:0,lsince:0,pat:rnd(75,100),ltype:'pounce',calm:0,lfed:0,lrun:0,lsad:0,lback:false,lzx:0,lzy:0,lzw:0,lyap:0};
- G={t:0,lvl:1,xp:0,next:5,pend:0,kills:0,throwI:0,lv:{bolt:1},pas:{},cd:{bolt:0,aura:0,nova:2,zap:1},orbA:0,might:1,haste:1,magnet:70,regen:0,spawnAcc:0,nextBoss:180,nextSwarm:75,
+ G={diff:DIFFK,t:0,lvl:1,xp:0,next:5,pend:0,kills:0,throwI:0,lv:{bolt:1},pas:{},cd:{bolt:0,aura:0,nova:2,zap:1},orbA:0,might:1,haste:1,magnet:70,regen:0,spawnAcc:0,nextBoss:180,nextSwarm:75,
   E:[],B:[],EB:[],gems:[],fx:[],txt:[],rings:[],roars:[],zaps:[],shake:0,bossOn:null,mom:null,momReady:20,hearts:[]};
 }
 newGame();
@@ -652,9 +659,9 @@ const muteBtn=document.getElementById('mute');
 function setMuteLabel(){const off=!opt.music&&!opt.sfx;muteBtn.style.opacity=off?.45:1;muteBtn.setAttribute('aria-pressed',off);}
 setMuteLabel();
 muteBtn.onclick=()=>{initAudio();const on=!(opt.music||opt.sfx);opt.music=opt.sfx=on;store.set('sb-music',on?'1':'0');store.set('sb-sfx',on?'1':'0');applyOpts();};
-const optHtml=()=>`<div class="opts"><button class="opt" data-o="music" aria-pressed="${opt.music}">Music: ${opt.music?'on':'off'}</button><button class="opt" data-o="sfx" aria-pressed="${opt.sfx}">Sound: ${opt.sfx?'on':'off'}</button><button class="opt" data-o="hd" aria-pressed="true" title="Classic or HD-2D pixel-art graphics">Graphics: ${optLabel('hd')}</button></div>`;
+const optHtml=()=>`<div class="opts">${state==='menu'?`<button class="opt dif" id="diff" data-d="${DIFFK}" title="Easy, Medium or Hard">Difficulty: ${DIFF[DIFFK].name}</button>`:''}<button class="opt" data-o="music" aria-pressed="${opt.music}">Music: ${opt.music?'on':'off'}</button><button class="opt" data-o="sfx" aria-pressed="${opt.sfx}">Sound: ${opt.sfx?'on':'off'}</button><button class="opt" data-o="hd" aria-pressed="true" title="Classic or HD-2D pixel-art graphics">Graphics: ${optLabel('hd')}</button></div>`;
 const optLabel=k=>k==='hd'?(opt.hd?(HD.off?'HD-2D (paused: too slow here)':'HD-2D'+['',' (lighter)',' (lightest)'][HD.qi]):'Classic'):opt[k]?'on':'off';
-function bindOpts(){panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{initAudio();const k=b.dataset.o;opt[k]=!opt[k];store.set('sb-'+k,opt[k]?'1':'0');applyOpts();
+function bindOpts(){panel.querySelectorAll('.opt:not(.dif)').forEach(b=>b.onclick=()=>{initAudio();const k=b.dataset.o;opt[k]=!opt[k];store.set('sb-'+k,opt[k]?'1':'0');applyOpts();
  if(k==='hd')HD.off=false;b.textContent=(k==='music'?'Music: ':k==='sfx'?'Sound: ':'Graphics: ')+optLabel(k);if(k!=='hd')b.setAttribute('aria-pressed',opt[k]);if(k==='sfx')play('yip');});}
 
 /* ---------- spatial grid ---------- */
@@ -666,7 +673,7 @@ function near(x,y,r,cb){const i0=Math.floor((x-r)/CS),i1=Math.floor((x+r)/CS),j0
 /* ---------- spawning ---------- */
 function spawn(type,ang,dist){
  const T=TYPES[type],a=ang??rnd(0,TAU),d=dist??(Math.hypot(W,H)/2+40),sc=1+G.t/100;
- const e={type,T,x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:T.r,hp:T.hp*(type==='boss'?1+G.t/300:sc),max:0,spd:T.spd*(type==='boss'?1:rnd(.9,1.1)),flash:0,kx:0,ky:0,orbT:0,shot:rnd(1,2.5),ph:rnd(0,TAU)};
+ const D=DF(),e={type,T,x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:T.r,hp:T.hp*(type==='boss'?1+G.t/300:sc)*D.hp,max:0,spd:T.spd*(type==='boss'?1:rnd(.9,1.1))*D.spd,flash:0,kx:0,ky:0,orbT:0,shot:rnd(1,2.5),ph:rnd(0,TAU)};
  e.max=e.hp;G.E.push(e);return e;
 }
 function pickType(){const t=G.t,p=[['flea',5]];if(t>40)p.push(['squirrel',4]);if(t>110)p.push(['cat',4]);if(t>180)p.push(['sprinkler',1.5]);if(t>240)p.push(['vacuum',1+t/300]);if(t>80)p.push(['mosquito',3]);if(t>300)p.push(['raccoon',1.6]);if(t>390)p.push(['skunk',1.3]);
@@ -686,14 +693,14 @@ function kill(e){
  for(let i=0;i<(e.type==='boss'?40:6);i++)G.fx.push({x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),l:rnd(.3,.6),c:col});
  if(e.type==='boss'){G.bossOn=null;G.shake=.5;play('bossDown');heroUnlock('booty');}
 }
-function hurt(d){if(P.inv>0)return;d*=(1-.08*(G.pas.armor||0))*(1-(G.def||0));P.hp-=d;if(P.lmood==='ok'&&P.lsince>15&&P.pat>12)P.pat=Math.max(12,P.pat-3);P.inv=.45;G.shake=.18;play('hurt');if(P.hp<=0){P.hp=0;end(false);}}
+function hurt(d){if(P.inv>0)return;d*=DF().dmg*(1-.08*(G.pas.armor||0))*(1-(G.def||0));P.hp-=d;if(P.lmood==='ok'&&P.lsince>15&&P.pat>12)P.pat=Math.max(12,P.pat-3);P.inv=.45;G.shake=.18;play('hurt');if(P.hp<=0){P.hp=0;end(false);}}
 function gainXp(v){G.xp+=v;while(G.xp>=G.next){G.xp-=G.next;G.lvl++;G.next=Math.floor(5+G.lvl*6+G.lvl**1.6);G.pend++;}if(!AUTO&&G.lvl>(CX.seen['x:lvl']||0)){CX.seen['x:lvl']=G.lvl;CX.dirty=true;}if(G.lvl>=20)heroUnlock('bin');if(G.pend&&state==='play')levelUp();}
 
 /* ---------- Mommy's kisses ---------- */
 function startMom(){cxNote('f:mom');const a=rnd(0,TAU),d=Math.hypot(W,H)/2+40;G.mom={x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,ph:'in',t:0,c:0,step:0,heal:P.max*(.45+.1*(G.pas.mommy||0)),hT:0,mw:0,ang:0};play('momIn');}
 function momUpdate(dt){
  for(const h of G.hearts){h.y+=h.vy*dt;h.x+=Math.sin(h.l*6+h.o)*14*dt;h.l-=dt;}G.hearts=G.hearts.filter(h=>h.l>0);
- if(!G.mom){if(G.t>=G.momReady&&P.hp<P.max*(.3+.06*(G.pas.mommy||0)))startMom();return;}
+ if(!G.mom){if(G.t>=G.momReady&&P.hp<P.max*(DF().momAt+.06*(G.pas.mommy||0)))startMom();return;}
  const M=G.mom,tx=P.x+P.face*26,ty=P.y-6;M.t+=dt;
  if(M.ph==='in'){const dx=tx-M.x,dy=ty-M.y,d=Math.hypot(dx,dy);if(d<10){M.ph='kiss';M.t=0;}else{const st=Math.min(d,430*dt);M.x+=dx/d*st;M.y+=dy/d*st;M.step+=dt*16;}P.inv=Math.max(P.inv,.1);}
  else if(M.ph==='kiss'){const k=Math.min(1,dt*10);M.x+=(tx-M.x)*k;M.y+=(ty-M.y)*k;M.c=Math.min(1,M.c+dt*4);
@@ -702,7 +709,7 @@ function momUpdate(dt){
   if((M.hT-=dt)<=0){M.hT=.1;G.hearts.push({x:rnd(P.x-18,P.x+30),y:P.y-rnd(8,30),vy:-rnd(30,60),l:rnd(.8,1.3),o:rnd(0,6),s:rnd(.7,1.25)});}
   if((M.mw-=dt)<=0){M.mw=.45;G.txt.push({x:M.x+rnd(-6,6),y:M.y-70,v:'mwah!',l:.7,c:'#ff9fcb'});play('kiss');}
   if(M.t>1.8){M.ph='out';M.t=0;M.ang=rnd(0,TAU);G.txt.push({x:M.x,y:M.y-84,v:'Love you, babies!',l:1.6,c:'#ff9fcb'});}}
- else{M.c=Math.max(0,M.c-dt*4);M.x+=Math.cos(M.ang)*380*dt;M.y+=Math.sin(M.ang)*380*dt;M.step+=dt*16;if(M.t>1.6){G.mom=null;G.momReady=G.t+75-12*(G.pas.mommy||0);return;}}
+ else{M.c=Math.max(0,M.c-dt*4);M.x+=Math.cos(M.ang)*380*dt;M.y+=Math.sin(M.ang)*380*dt;M.step+=dt*16;if(M.t>1.6){G.mom=null;G.momReady=G.t+DF().mom-12*(G.pas.mommy||0);return;}}
  if(M.ph!=='out'||M.t<.4){const R=120;near(M.x,M.y-20,R,e=>{if(e.type==='boss')return;const dx=e.x-M.x,dy=e.y-M.y,d=Math.hypot(dx,dy)||1;if(d<R){e.kx+=dx/d*900*dt;e.ky+=dy/d*900*dt;}});G.EB=G.EB.filter(b=>Math.hypot(b.x-M.x,b.y-M.y)>R);}
 }
 
@@ -738,7 +745,7 @@ const gooseHungry=()=>P.lfed>22,goosePuffed=()=>P.lrun>8;
 function gooseTick(dt,m){
  P.lsince+=dt;P.lfed+=dt;P.lsad=Math.max(0,P.lsad-dt);P.lrun=m>.9?P.lrun+dt:Math.max(0,P.lrun-dt*3);
  const dL=Math.hypot(P.lx-P.x,P.ly-P.y),still=m<.15&&dL<48;
- if(P.lmood==='ok'){P.pat-=dt*2.3/(1+.15*(G.pas.mend||0))*(gooseHungry()?1.5:1)*(goosePuffed()?1.5:1);if(P.pat<=0){P.pat=0;gooseWarn();}}
+ if(P.lmood==='ok'){P.pat-=dt*2.3*DF().pat/(1+.15*(G.pas.mend||0))*(gooseHungry()?1.5:1)*(goosePuffed()?1.5:1);if(P.pat<=0){P.pat=0;gooseWarn();}}
  else if(P.lmood==='warn'){
   if(still)P.calm+=dt*(1+.4*(G.pas.train||0));else P.calm=Math.max(0,P.calm-dt*.5);
   if(P.calm>=1.2)gooseCalm('beano');else if((P.lmT-=dt)<=0)gooseFight();}
@@ -824,9 +831,9 @@ function update(dt){
  P.hp=Math.min(P.max,P.hp+G.regen*dt);
  gooseTick(dt,m);
 
- const rate=Math.min(16,1.3+G.t/22);G.spawnAcc+=dt*rate;
+ const rate=Math.min(16,1.3+G.t/22)*DF().sp;G.spawnAcc+=dt*rate;
  while(G.spawnAcc>=1){G.spawnAcc--;if(G.E.length<460)spawn(pickType());}
- if(G.t>=G.nextSwarm){G.nextSwarm+=75;const n=28+Math.floor(G.t/30),t=G.t>200?'squirrel':'flea';for(let i=0;i<n;i++)spawn(t,i/n*TAU,Math.hypot(W,H)/2+20);}
+ if(G.t>=G.nextSwarm){G.nextSwarm+=75;const n=Math.round((28+Math.floor(G.t/30))*DF().sw),t=G.t>200?'squirrel':'flea';for(let i=0;i<n;i++)spawn(t,i/n*TAU,Math.hypot(W,H)/2+20);}
  if(G.t>=G.nextBoss){G.nextBoss+=180;G.bossOn=spawn('boss');play('bossIn');if(P.lmood==='ok'&&!G.mom){gooseWarn('zoomies');G.txt.push({x:P.lx,y:P.ly-30,v:'BATH?! NO!',l:1.4,c:'#ff9fcb'});}}
 
  buildGrid();
@@ -1376,7 +1383,7 @@ trCheck(false);if(CX.dirty)store.set('sb-codex',JSON.stringify(CX.seen)),CX.dirt
 for(const k in LOOK)if(!trOpen(LOOK[k].trink))LOOK[k].trink='none';
 function heroUnlock(k){if(AUTO||CX.seen['c:'+k])return;CX.seen['c:'+k]=1;CX.dirty=true;CX.saveT=Math.min(CX.saveT||1,1);const H=HEROES[k];if(G.heroNew)G.heroNew.push(k);
  G.txt.push({x:P.x,y:P.y-76,v:`New pup unlocked: ${H.name}!`,l:3.6,c:H.col});play('win');}
-if(CX.seen['e:boss'])CX.seen['c:booty']=CX.seen['c:booty']||1;if((+store.get('sb-best')||0)>=300)CX.seen['c:chup']=CX.seen['c:chup']||1;
+if(CX.seen['e:boss'])CX.seen['c:booty']=CX.seen['c:booty']||1;if(bestAny()>=300)CX.seen['c:chup']=CX.seen['c:chup']||1;
 if(!heroOpen(HERO))HERO='beano';
 function trNext(){let best=null;for(const k in TRINK)if(!CX.seen['k:'+k]&&(!best||TRINK[k]<TRINK[best]))best=k;return best;}
 function cxSave(){if(!CX.dirty)return;CX.dirty=false;store.set('sb-codex',JSON.stringify(CX.seen));}
@@ -1423,7 +1430,7 @@ const CXLIST=[
  [{id:'f:beano',name:'Sir Beano',kind:'Hero',always:1,img:()=>cxImg(SPR.beano),lore:'Bravest bichon of the household, in a knight\'s helmet and a blue cape. He fears nothing in the yard except, possibly, Bath Time.',stats:()=>[['Breed','Bichon Frisé'],['Weight','18 lb'],['Title','Knight of the Courtyard']]},
   {id:'f:goose',name:'Lady Goose',kind:'Hero',always:1,img:()=>cxImg(SPR.lucy),lore:'A maltese puppy, small but fearless, with a pink bow. She throws every other tennis ball. Her patience runs low when she is hungry, when Beano runs her ragged, or when she gets bitten, and then she throws a tantrum: a pounce, the zoomies, a sit-in, stealing the ball or a yapping fit. Stand still beside her when she grumbles and she may settle down.',stats:()=>[['Breed','Maltese'],['Weight','8 lb'],['Tantrums thrown',CX.seen['x:tantrum']||0],['Calmed by Beano',CX.seen['x:calm']||0],['Calmed by Mommy',CX.seen['x:momcalm']||0],['Title','Lady of the Lawn']]},
   ...['chup','booty','bin'].map(k=>{const H=HEROES[k];return {id:'c:'+k,name:H.name,kind:'Hero',img:()=>cxImg(heroPic(k)),lore:H.lore,how:'Unlock: '+H.need,stats:()=>[['Breed',H.breed],['Weight',H.lb+' lb'],['Colour',{chup:'Blue',booty:'Red',bin:'Pink'}[k]],['Starts with','Tennis ball and '+UP[H.start].name]]};}),
-  {id:'f:mom',name:'Mommy',kind:'Friend',img:()=>cxImg(SPR.mom),lore:'When the pups are low on health she rushes in, shoos the pests away and kisses them better. She can even calm a tantrum.',how:"She comes when the pups need her most.",stats:n=>[['Heals','45% of max health'],['Comes at','under 30% health'],['Back after','75 seconds'],['Visits',n]]},
+  {id:'f:mom',name:'Mommy',kind:'Friend',img:()=>cxImg(SPR.mom),lore:'When the pups are low on health she rushes in, shoos the pests away and kisses them better. She can even calm a tantrum.',how:"She comes when the pups need her most.",stats:n=>[['Heals','45% of max health'],['Comes at',`under ${Math.round(DF().momAt*100)}% health`],['Back after',`${DF().mom} seconds`],['Visits',n]]},
   {id:'t:kibble',name:'Kibble',kind:'Treat',img:()=>cxImg(SPR.kibble),lore:'Dropped by the smallest pests. Every crunchy piece fills the level bar a little.',how:'Pick one up to learn more.',stats:n=>[['Worth','1'],['Collected',n]]},
   {id:'t:treat',name:'Bone treat',kind:'Treat',img:()=>cxImg(SPR.treat),lore:'A proper biscuit bone, left behind by bigger pests or bundled from loose kibble.',how:'Pick one up to learn more.',stats:n=>[['Worth','2 to 9'],['Collected',n]]},
   {id:'t:goldbone',name:'Golden bone',kind:'Treat',img:()=>cxImg(SPR.goldbone),lore:'The good stuff. Bath Time always leaves one behind, and a big enough pile of kibble turns golden too.',how:'Pick one up to learn more.',stats:n=>[['Worth','10 or more'],['Collected',n]]},
@@ -1435,6 +1442,7 @@ CXLIST.push(Object.keys(TRINK).map(k=>({id:'k:'+k,name:TRNAME[k],kind:'Trinket',
 const CXTABS=['Pests','Gifts','Treats & friends','Trinkets'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.34','Dec 15, 2026','Difficulty',['A Difficulty setting on the main menu: Easy, Medium or Hard. Medium is the game as it was.','Easy: fewer, softer and slower pests, bites do half damage, Mommy comes more often, and Lady Goose stays patient longer.','Hard: more pests, tougher and faster, bites hurt more, and Mommy comes less often.','Each difficulty keeps its own longest watch. Pups, trinkets and the Bestiary unlock on any difficulty.']],
  ['1.33','Dec 15, 2026','Bootybutt\'s white face',['Bootybutt\'s muzzle and brows are whiter, as in real life.']],
  ['1.32','Dec 15, 2026','New pups to unlock',['Defend the yard now asks who leads the run. Lady Goose comes along with every pup.','Chupston T. Bosworth, a 25 lb terrier mix in blue: unlock him by holding the yard for 5 minutes in one run. He is big and sturdy, and starts with the Big bark too.','Bootybutt, a 15 lb miniature dachshund in red: unlock him by chasing off Bath Time. His weapons hit harder, and he starts with the Squeaky toys too.','The Binster, a 10 lb miniature dachshund in pink: unlock her by reaching level 20 in one run. She is quick, pulls treats in from farther away, and starts with the Bone rain too.','Locked pups show their goal and your progress, and each one has a Bestiary entry.']],
  ['1.31','Dec 15, 2026','Trinkets',['Seven trinkets to unlock by chasing off pests, counting every run you have played: a name tag (50), a jingle bell (250), a butterfly friend (500), a balloon (1,000), little wings (2,500), sparkles (5,000) and a golden halo (10,000).','Wear them in Dress up on the new Trinket row, in any colour, on Sir Beano, Lady Goose or Mommy.','A new Trinkets tab in the Bestiary tells the story of each one and how close the next is.']],
@@ -1575,14 +1583,15 @@ function splashTick(dt){SP.t+=dt;const t=SP.t;
  if(Math.random()<dt*1.2)SP.fx.push({x:rnd(30,140),y:50,vy:-14,life:1.6});
  SP.fx=SP.fx.filter(f=>(f.life-=dt)>0);for(const f of SP.fx){f.y+=f.vy*dt;g.globalAlpha=Math.min(1,f.life);drawHeart(g,f.x+Math.sin(f.life*4)*2,f.y,2.6);}g.globalAlpha=1;}
 function pickHero(){state='pick';HP.mode='play';
- show(`<h2>Who defends the yard?</h2><p>Lady Goose comes along with every pup. Unlock more pups by reaching their goals.</p><div class="hpick">${Object.keys(HEROES).map(k=>{const H=HEROES[k],o=heroOpen(k);
+ show(`<h2>Who defends the yard?</h2><p>Lady Goose comes along with every pup. Playing on <b>${DIFF[DIFFK].name}</b>; change it on the main menu. Unlock more pups by reaching their goals, on any difficulty.</p><div class="hpick">${Object.keys(HEROES).map(k=>{const H=HEROES[k],o=heroOpen(k);
   return `<button class="hcard${o?'':' locked'}${k===HERO?' cur':''}" data-h="${k}" style="--hc:${H.col}"><img alt="" src="${heroPic(k).toDataURL()}"><strong>${o?H.name:'???'}</strong><small>${o?`${H.breed} · ${H.lb} lb`:'Locked'}</small><span>${o?H.perk:`<b>To unlock:</b> ${H.need}<br><i>${H.prog()}</i>`}</span></button>`;}).join('')}</div>
  <div class="pzb"><button class="btn ghost" id="pkback">Back</button></div><div class="key">${TV?'Arrows to choose a pup, OK to start':'Choose a pup to start'}</div>`);
  panel.querySelectorAll('.hcard').forEach(b=>b.onclick=()=>{const k=b.dataset.h;if(!heroOpen(k)){play('hit');return;}HERO=k;store.set('sb-hero',k);if(HD.ready)try{hdPups();}catch(e){}begin();});
  document.getElementById('pkback').onclick=startMenu;const f=panel.querySelector(`.hcard[data-h="${HERO}"]`);if(f)f.focus({preventScroll:true});}
-function startMenu(){state='menu';AUTO=false;HP.mode='play';const best=+store.get('sb-best')||0;
- show(`${heroPlay}<h2>Sir Beano</h2><p>Night falls on the backyard and the pests come creeping. Sir Beano, bravest bichon of the household, and Lady Goose the maltese, small but fearless, must hold the lawn for ten minutes until breakfast. Their weapons fire on their own; you choose where they stand and what they learn. They share one health bar, so keep Lady Goose out of trouble too. And watch her face in the corner: Lady Goose is a puppy, and puppies have tantrums. When she grumbles, stand still beside her to calm her down, and keep her fed with treats.</p>${best?`<div class="stats"><span><b>${fmt(best)}</b>longest watch</span></div>`:''}<div class="pzb"><button class="btn" id="go">Defend the yard</button><button class="btn ghost" id="watch" title="The computer plays while you watch. Nothing is saved.">Spectate</button><button class="btn ghost" id="codex">Bestiary</button><button class="btn ghost" id="notes">Changelog</button><button class="btn ghost" id="dress">Dress up</button></div>${optHtml()}<div class="key">${TV?'Arrows or stick to move · OK or A to choose · OK, Start or Back to pause':'WASD or arrows to move · drag on touch screens · controllers work too · P or Esc to pause'}</div><div class="ver">Version ${GAME_VERSION}${APP?(location.protocol==='file:'?' · offline copy':' · online'):''}</div>`);
- document.getElementById('go').onclick=pickHero;document.getElementById('watch').onclick=watch;document.getElementById('codex').onclick=()=>codex(0);document.getElementById('notes').onclick=changelog;document.getElementById('dress').onclick=()=>dressUp();bindOpts();}
+function startMenu(focusDiff){state='menu';AUTO=false;HP.mode='play';const best=getBest(DIFFK);
+ show(`${heroPlay}<h2>Sir Beano</h2><p>Night falls on the backyard and the pests come creeping. Sir Beano, bravest bichon of the household, and Lady Goose the maltese, small but fearless, must hold the lawn for ten minutes until breakfast. Their weapons fire on their own; you choose where they stand and what they learn. They share one health bar, so keep Lady Goose out of trouble too. And watch her face in the corner: Lady Goose is a puppy, and puppies have tantrums. When she grumbles, stand still beside her to calm her down, and keep her fed with treats.</p>${best?`<div class="stats"><span><b>${fmt(best)}</b>longest watch on ${DIFF[DIFFK].name}</span></div>`:''}<div class="pzb"><button class="btn" id="go">Defend the yard</button><button class="btn ghost" id="watch" title="The computer plays while you watch. Nothing is saved.">Spectate</button><button class="btn ghost" id="codex">Bestiary</button><button class="btn ghost" id="notes">Changelog</button><button class="btn ghost" id="dress">Dress up</button></div>${optHtml()}<div class="key">${TV?'Arrows or stick to move · OK or A to choose · OK, Start or Back to pause':'WASD or arrows to move · drag on touch screens · controllers work too · P or Esc to pause'}</div><div class="ver">Version ${GAME_VERSION}${APP?(location.protocol==='file:'?' · offline copy':' · online'):''}</div>`);
+ document.getElementById('go').onclick=pickHero;document.getElementById('watch').onclick=watch;document.getElementById('codex').onclick=()=>codex(0);document.getElementById('notes').onclick=changelog;document.getElementById('dress').onclick=()=>dressUp();bindOpts();
+ const db=document.getElementById('diff');if(db){db.onclick=()=>{const ks=Object.keys(DIFF);DIFFK=ks[(ks.indexOf(DIFFK)+1)%ks.length];store.set('sb-diff',DIFFK);G.diff=DIFFK;play('pop',.05);startMenu(true);};if(focusDiff)db.focus({preventScroll:true});}}
 function options(){
  const owned=Object.keys(G.lv),pool=[];
  for(const k in UP){const u=UP[k],l=u.w?(G.lv[k]||0):(G.pas[k]||0);if(l>=u.max)continue;if(u.w&&!G.lv[k]&&owned.length>=4)continue;pool.push(k);}
@@ -1605,14 +1614,14 @@ function choose(k){
   if(k==='vigor'){P.max+=20;P.hp=Math.min(P.max,P.hp+20);}if(k==='swift')P.spd*=1.09;if(k==='reach')G.magnet*=1.35;if(k==='might')G.might+=.12;if(k==='haste')G.haste*=.92;if(k==='mend')G.regen+=.5;}
  G.pend--;if(G.pend>0)levelUp();else{state='play';ov.hidden=true;blurAll();}
 }
-function pause(){if(state==='play'){state='pause';HP.mode='pause';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano in a knight's helmet with a blue plume and shield, and Lady Goose in a tall pink hennin with a veil"><div class="pzt">${heroPlay}<h2>Paused</h2><p>${AUTO?'The computer is playing. Nothing from this run is saved.':`${HEROES[HERO].short} and Lady Goose take a play break, and Mommy often comes out to join in.`}</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level</span><span><b>${Math.round(1/FPSE)}</b>frames a second</span></div><div class="pzb"><button class="btn" id="res">${AUTO?'Keep watching':'Resume'}</button><button class="btn ghost" id="quit">Main menu</button></div>${optHtml()}</div></div>`);document.getElementById('res').onclick=resume;document.getElementById('quit').onclick=AUTO?quitRun:askQuit;bindOpts();}else if(state==='pause')resume();}
+function pause(){if(state==='play'){state='pause';HP.mode='pause';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano in a knight's helmet with a blue plume and shield, and Lady Goose in a tall pink hennin with a veil"><div class="pzt">${heroPlay}<h2>Paused</h2><p>${AUTO?'The computer is playing. Nothing from this run is saved.':`${HEROES[HERO].short} and Lady Goose take a play break, and Mommy often comes out to join in.`}</p><div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level</span><span><b>${DIFF[G.diff].name}</b>difficulty</span><span><b>${Math.round(1/FPSE)}</b>frames a second</span></div><div class="pzb"><button class="btn" id="res">${AUTO?'Keep watching':'Resume'}</button><button class="btn ghost" id="quit">Main menu</button></div>${optHtml()}</div></div>`);document.getElementById('res').onclick=resume;document.getElementById('quit').onclick=AUTO?quitRun:askQuit;bindOpts();}else if(state==='pause')resume();}
 function askQuit(){if(state!=='pause')return;state='quit';show(`<div class="pz"><img class="splash" src="${SPLASH}" alt="Pixel-art portrait of Sir Beano and Lady Goose in costume"><div class="pzt"><h2>Back to the main menu?</h2><p class="warn">This run will end. You survived <b>${fmt(G.t)}</b> and chased off <b>${G.kills}</b> pests.</p><div class="pzb"><button class="btn" id="stay">Keep playing</button><button class="btn ghost" id="leave">Leave run</button></div></div></div>`);document.getElementById('stay').onclick=resume;document.getElementById('leave').onclick=quitRun;}
-function quitRun(){cxSave();const best=+store.get('sb-best')||0;if(!AUTO&&G.t>best)store.set('sb-best',G.t);AUTO=false;newGame();startMenu();}
+function quitRun(){cxSave();const best=getBest(G.diff);if(!AUTO&&G.t>best)store.set(bestKey(G.diff),G.t);AUTO=false;newGame();startMenu();}
 function resume(){state='play';ov.hidden=true;blurAll();last=performance.now();}
 function end(win){
- if(state==='over')return;state='over';cxSave();const HN=AUTO?'Sir Beano':HEROES[G.hero||'beano'].short;const best=+store.get('sb-best')||0;if(!AUTO&&G.t>best)store.set('sb-best',G.t);
+ if(state==='over')return;state='over';cxSave();const HN=AUTO?'Sir Beano':HEROES[G.hero||'beano'].short;const best=getBest(G.diff);if(!AUTO&&G.t>best)store.set(bestKey(G.diff),G.t);
  play(win?'win':'lose');HP.mode=win?'party':'nap';
- show(`${heroPlay}<h2 class="${win?'':'bad'}">${win?'Breakfast is served':HN+' and Lady Goose need a nap'}</h2><p>${win?`The back door opens, the bowl rattles, and every pest has fled the yard. ${HN} and Lady Goose are the goodest knights.`:'Too many pests, too little fluff. They curl up together on the doormat to dream of revenge.'}</p>${(G.heroNew||[]).map(k=>`<p class="newpup" style="--hc:${HEROES[k].col}">New pup unlocked: <b>${HEROES[k].name}</b>! Choose ${HEROES[k].he==='she'?'her':'him'} from Defend the yard.</p>`).join('')}<div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level reached</span>${G.t>best&&!AUTO?'<span><b>New</b>longest watch</span>':''}</div>${AUTO?'<p class="warn">Spectating: this run was not saved.</p><div class="pzb"><button class="btn" id="again">Watch again</button><button class="btn ghost" id="tomenu">Main menu</button></div>':'<button class="btn" id="again">Defend it again</button>'}`);
+ show(`${heroPlay}<h2 class="${win?'':'bad'}">${win?'Breakfast is served':HN+' and Lady Goose need a nap'}</h2><p>${win?`The back door opens, the bowl rattles, and every pest has fled the yard. ${HN} and Lady Goose are the goodest knights.`:'Too many pests, too little fluff. They curl up together on the doormat to dream of revenge.'}</p>${(G.heroNew||[]).map(k=>`<p class="newpup" style="--hc:${HEROES[k].col}">New pup unlocked: <b>${HEROES[k].name}</b>! Choose ${HEROES[k].he==='she'?'her':'him'} from Defend the yard.</p>`).join('')}<div class="stats"><span><b>${fmt(G.t)}</b>survived</span><span><b>${G.kills}</b>chased off</span><span><b>${G.lvl}</b>level reached</span><span><b>${DIFF[G.diff].name}</b>difficulty</span>${G.t>best&&!AUTO?`<span><b>New</b>longest watch${G.diff==='hard'?' 🏅':''}</span>`:''}</div>${AUTO?'<p class="warn">Spectating: this run was not saved.</p><div class="pzb"><button class="btn" id="again">Watch again</button><button class="btn ghost" id="tomenu">Main menu</button></div>':'<button class="btn" id="again">Defend it again</button>'}`);
  document.getElementById('again').onclick=AUTO?watch:begin;if(AUTO)document.getElementById('tomenu').onclick=()=>{AUTO=false;newGame();startMenu();};
 }
 document.getElementById('pause').onclick=()=>{if(state==='play'||state==='pause')pause();};
