@@ -153,7 +153,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.35';
+const GAME_VERSION='1.36';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -1342,7 +1342,7 @@ const HPBITS={
  momTreats:{dur:()=>8.5,f(u,bt,B,L,M){hpMomWalk(u,bt,M,145,.14,.86);
   for(const [i,t0,who] of[[0,.22,L],[1,.4,B],[2,.58,L]]){const t1=t0+.1;
    if(u>t0&&u<t1){const p=(u-t0)/.1,isB=who===B,tx=who.x+(isB?19:15),ty=HP.GY-(isB?15:10.5)-12-3,x=hpL(M.x-3,tx,p),y=hpL(HP.GY-30,ty,p)-Math.sin(Math.PI*p)*16;
-    HP.draws.push(g=>{g.save();g.translate(x,y);g.rotate(bt*10);g.drawImage(SPR.treat,-4.5,-2.7,9,5.4);g.restore();});if(hpOnce('t'+i))hpSay(i===1?'catch, Beano!':'catch, Goose!',M.x-4,8,1,'#ff9fcb');}
+    HP.draws.push(g=>{g.save();g.translate(x,y);g.rotate(bt*10);g.drawImage(SPR.treat,-4.5,-2.7,9,5.4);g.restore();});if(hpOnce('t'+i))hpSay(i===1?'catch, '+(HP.lead==='beano'?'Beano':HEROES[HP.lead].short)+'!':'catch, Goose!',M.x-4,8,1,'#ff9fcb');}
    const q=(u-(t1-.05))/.09;if(q>0&&q<1){who.h=Math.sin(Math.PI*q)*12;who.r=-.15*Math.sin(Math.PI*q);}
    if(u>t1&&hpOnce('n'+i))hpSay('nom!',who.x+8,who===B?10:16,.9);}
   if(u>.72&&hpOnce('g')){hpSay('good catches!',M.x,8,1.3,'#ff9fcb');hpHeart(B.x,22);hpHeart(L.x,26);}
@@ -1370,29 +1370,39 @@ function hpFly(g,x,y,t){const s=Math.abs(Math.sin(t*22))*.75+.25;g.save();g.tran
 function hpMomWalk(u,bt,M,tx,a,b){a=a||.15;b=b||.85;M.on=1;if(u<a){M.x=hpL(195,tx,hpE(u/a));M.st=bt*9;}else if(u>b){M.x=hpL(tx,195,hpE((u-b)/(1-b)));M.st=bt*9;}else M.x=tx;}
 function hpMom(g,M){const k=.72;g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(M.x,HP.GY,13*k,2.2,0,0,TAU);g.fill();
  g.save();g.translate(M.x,HP.GY-M.h);g.scale(k,k);g.rotate(M.r);drawMom(g,M.st,M.c,M.blow,M.wave);g.restore();}
-function hpNext(name){if(!name&&HP.mode==='nap')name='nap';if(!name){if(HP.bit!=='idle')name='idle';else{const c=(HP.mode==='party'?HPPLAY.concat('breakfast','breakfast'):HP.mode==='pause'?HPMOM.concat(HPMOM,HPPLAY,'pestParty'):HPPLAY.concat(HPMOM)).filter(k=>k!==HP.last);name=c[Math.random()*c.length|0];HP.last=name;}}
+function hpNext(name){if(!name&&HP.mode==='nap')name='nap';if(!name){if(HP.bit!=='idle')name='idle';else{const c=(HP.mode==='party'?HPPLAY.concat('breakfast','breakfast'):HP.mode==='pause'?HPMOM.concat(HPMOM,HPPLAY,'pestParty'):HPPLAY.concat(HPMOM)).filter(k=>k!==HP.last&&(k!=='standWave'||HP.lead==='beano'));name=c[Math.random()*c.length|0];HP.last=name;}}
  HP.bit=name;HP.bt=0;HP.dur=HPBITS[name].dur();HP.flags={};}
 function hpPet(){if(HP.still)return;if(HP.mode==='nap'){if(HP.bit!=='stir')hpNext('stir');}else if(HP.bit!=='hop'){hpNext('hop');HP.last='';}}
 function hpPup(g,p,isB){const fo=isB?15:10.5,pv=isB?-2:-4,k=p.k||1;
  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(p.x,HP.GY+(p.dy||0)*.5,(isB?17:12)*k*(1-Math.min(.5,p.h/40)),2.4*k,0,0,TAU);g.fill();
  if(p.dust)for(let i=0;i<3;i++){const ph=(HP.t*5+i/3)%1;g.fillStyle=`rgba(200,210,190,${.35*(1-ph)})`;g.beginPath();g.arc(p.x-p.f*(9+ph*10),HP.GY-1-ph*4+(p.dy||0),1.5+ph*2.5,0,TAU);g.fill();}
  g.save();g.translate(p.x,HP.GY-p.h+(p.dy||0));g.scale(p.f*(p.sx||1)*k,(p.sy||1)*k);const px=p.px||0,py=p.py==null?pv:p.py;g.translate(px,-fo+py);g.rotate(p.r||0);g.translate(-px,-py);
- if(isB)drawBeano(g,p.st||0,p.bob||0,p.wav||0);else drawLucy(g,p.st||0,p.bob||0);
- if(p.bat!=null)for(const [ph,o] of[[Math.PI,2.6],[0,-2.6]]){const e=(Math.sin(p.bat+ph)+1)/2,L0=6+e*9,bx=9+o*-.72,by=6+o*.7;
+ if(isB)drawHero(g,p.st||0,p.bob||0,p.wav||0,HP.lead);else drawLucy(g,p.st||0,p.bob||0);
+ if(p.bat!=null&&!(isB&&HP.lead!=='beano'))for(const [ph,o] of[[Math.PI,2.6],[0,-2.6]]){const e=(Math.sin(p.bat+ph)+1)/2,L0=6+e*9,bx=9+o*-.72,by=6+o*.7;
   fluff(g,bx+.7*L0*.5,by+.72*L0*.5,3);fluff(g,bx+.7*L0,by+.72*L0,3.7);}
  if(p.wave!=null){const w=p.wave,sx=isB?11:6,sy=isB?7:2,ex=isB?25:19.5,ey=(isB?6:0)-Math.abs(Math.sin(w))*5,r=isB?3.6:2.7;
   for(let i=0;i<=3;i++){const t=i/3;fluff(g,hpL(sx,ex,t),hpL(sy,ey,t)+(p.bob||0),r*(i===3?1.1:.85));}}
- if(p.zz)for(const [x,y,r] of isB?[[14,-7,1.9]]:[[10.4,-8.2,1.7],[14.4,-8.6,1.45]]){g.fillStyle='#fdfbf6';g.beginPath();g.arc(x,y+(p.bob||0),r,0,TAU);g.fill();g.strokeStyle='#1a1410';g.lineWidth=.7;g.lineCap='round';g.beginPath();g.arc(x,y+(p.bob||0)-.6,r*.75,Math.PI*.2,Math.PI*.8);g.stroke();}
+ if(p.zz&&!(isB&&HP.lead!=='beano'))for(const [x,y,r] of isB?[[14,-7,1.9]]:[[10.4,-8.2,1.7],[14.4,-8.6,1.45]]){g.fillStyle='#fdfbf6';g.beginPath();g.arc(x,y+(p.bob||0),r,0,TAU);g.fill();g.strokeStyle='#1a1410';g.lineWidth=.7;g.lineCap='round';g.beginPath();g.arc(x,y+(p.bob||0)-.6,r*.75,Math.PI*.2,Math.PI*.8);g.stroke();}
  g.restore();}
+/* The pause dance party: every unlocked pup who isn't leading this run dances on the back of the lawn. */
+function hpGuests(g,dt){const ks=Object.keys(HEROES).filter(k=>k!==HP.lead&&heroOpen(k));if(!ks.length)return;
+ const X=[[26],[20,153],[19,46,153]][ks.length-1]||[19,46,153],bt=HP.t,y0=HP.GY-7,k=.74;
+ ks.forEach((h,i)=>{if(i>=X.length)return;const x=X[i],ph=i*1.3,hop=HP.still?0:Math.abs(Math.sin(bt*5+ph))*6,f=HP.still?1:Math.sin(bt*2.5+ph)>0?1:-1,
+  r=HP.still?0:Math.sin(bt*5+ph)*.1;
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x,y0,13*k*(1-Math.min(.5,hop/40)),2*k,0,0,TAU);g.fill();
+  g.save();g.translate(x,y0-hop);g.scale(f*k,k);g.translate(0,-17);g.rotate(r);drawHero(g,bt*3,Math.sin(bt*2+ph)*.6,Math.sin(bt*10+ph)*5,h);g.restore();
+  const n=(bt*1.5+ph)|0;if(!HP.still&&HP.flags&&hpOnce('g'+h+n)&&n%3===i%3)HP.fx.push({k:'t',s:n%2?'♪':'♫',x:x+rnd(-4,4),y:22,vx:rnd(-4,4),vy:-8,life:1.1,max:1.1,col:HEROES[h].col});});}
 function heroTick(dt){const c=panel.querySelector('#herocv');if(!c)return;
  const cw=c.clientWidth,ch=c.clientHeight;if(!cw)return;const pw=Math.round(cw*DPR),phh=Math.round(ch*DPR);if(c.width!==pw||c.height!==phh){c.width=pw;c.height=phh;}
  if(!c.dataset.on){c.dataset.on=1;c.addEventListener('pointerdown',hpPet);HP.fx=[];HP.last='';hpNext(HP.mode==='nap'?'nap':HP.mode==='party'?'breakfast':HP.mode==='pause'?'pestParty':'idle');}
+ HP.lead=HP.mode!=='play'&&G&&G.hero&&HEROES[G.hero]?G.hero:'beano';
  if(HP.still)dt=0;HP.t+=dt;HP.bt+=dt;if(HP.bt>=HP.dur)hpNext();
  const M={on:0,x:195,h:0,st:0,c:0,blow:false,r:0,z:-.5},t=HP.t,B={x:HP.BX,h:0,f:1,st:0,bob:Math.sin(t*2)*.6,wav:Math.sin(t*3)*2,r:0,z:0},L={x:HP.LX,h:0,f:1,st:0,bob:Math.sin(t*2.6+1)*.5,r:0,z:1};
  HP.prop=null;HP.stars=null;HP.draws=[];HPBITS[HP.bit].f(HP.still?0:HP.bt/HP.dur,HP.bt,B,L,M);
  const g=c.getContext('2d'),s=c.width/HP.W;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(s,0,0,s,0,0);
  const gr=g.createRadialGradient(85,HP.GY,4,85,HP.GY,80);gr.addColorStop(0,'rgba(80,150,95,.35)');gr.addColorStop(1,'rgba(80,150,95,0)');g.fillStyle=gr;g.beginPath();g.ellipse(85,HP.GY,85,9,0,0,TAU);g.fill();
  if(HP.mode==='nap'){g.fillStyle='#5a3c28';g.beginPath();g.roundRect(38,HP.GY-3,90,7,2.5);g.fill();g.fillStyle='#7d5638';g.beginPath();g.roundRect(40,HP.GY-2,86,4.4,2);g.fill();g.strokeStyle='#5a3c28';g.lineWidth=.5;g.beginPath();for(let x=44;x<124;x+=3){g.moveTo(x,HP.GY-1.6);g.lineTo(x,HP.GY+2);}g.stroke();}
+ if(HP.mode==='pause')hpGuests(g,dt);
  const cast=[[B,1],[L,0]];if(M.on)cast.push([M,2]);cast.sort((a,b)=>a[0].z-b[0].z);for(const [p,w] of cast)w===2?hpMom(g,p):hpPup(g,p,w);
  const pr=HP.prop;
  if(pr&&pr.k==='bowl'&&pr.a>0){g.globalAlpha=pr.a;const x=pr.x,y=HP.GY;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y+.5,9,2,0,0,TAU);g.fill();
@@ -1489,6 +1499,7 @@ CXLIST.push(Object.keys(TRINK).map(k=>({id:'k:'+k,name:TRNAME[k],kind:'Trinket',
 const CXTABS=['Pests','Gifts','Treats & friends','Trinkets'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.36','Dec 15, 2026','Everyone dances',['The pup you are playing now leads the pause-screen dance party with Lady Goose and Mommy.','Every pup you have unlocked joins the dance party on the pause lawn. Sir Beano joins in too when another pup is leading.']],
  ['1.35','Dec 15, 2026','Sheldorini',['Sheldorini the black cat now drops by every minute or two. He trots up beside the pups and swipes the nearby pests away with big claw slashes, then strolls off.','He comes a little more often on Easy and less often on Hard.','He has his own entry in the Bestiary under Treats & friends.']],
  ['1.34','Dec 15, 2026','Difficulty',['A Difficulty setting on the main menu: Easy, Medium or Hard. Medium is the game as it was.','Easy: fewer, softer and slower pests, bites do half damage, Mommy comes more often, and Lady Goose stays patient longer.','Hard: more pests, tougher and faster, bites hurt more, and Mommy comes less often.','Each difficulty keeps its own longest watch. Pups, trinkets and the Bestiary unlock on any difficulty.']],
  ['1.33','Dec 15, 2026','Bootybutt\'s white face',['Bootybutt\'s muzzle and brows are whiter, as in real life.']],
