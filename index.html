@@ -144,7 +144,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.29';
+const GAME_VERSION='1.30';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -413,6 +413,11 @@ const UP={
  chew:{max:3,name:'Chew toy',icon:ic('#ff9f5a','<path d="M11 31 L33 13" stroke="%" stroke-width="7" stroke-linecap="round"/><circle cx="10" cy="32" r="5" fill="%"/><circle cx="34" cy="12" r="5" fill="%"/><path d="M16 24 l4 5 M21 20 l4 5 M26 16 l4 5" stroke="#16291f" stroke-width="1.6"/>'),d:()=>"Lady Goose's tantrums end 18% sooner."},
  train:{max:3,name:'Puppy training',icon:ic('#9fd3ff','<path d="M6 18 L22 11 L38 18 L22 25Z" fill="%"/><path d="M13 21 v7 q9 5 18 0 v-7" fill="%"/><path d="M35 18 v9" stroke="%" stroke-width="2"/><circle cx="35" cy="29" r="2.4" fill="%"/>'),d:()=>'Her grumbling warning lasts longer, and she calms down faster.'},
  terror:{max:3,name:'Little terror',icon:ic('#ff7eb6','<path d="M25 6 L13 24 h8 l-3 14 L31 18 h-8z" fill="%"/>'),d:l=>l?'Her tantrums sting pests even harder.':'Her tantrums hurt pests: the ones she bowls over, her yaps and her roar.'},
+ armor:{max:5,name:'Cozy sweater',icon:ic('#b48cff','<path d="M14 10 h16 l8 8 -5 5 -3 -3 v16 h-16 v-16 l-3 3 -5 -5z" fill="%"/><path d="M14 30 h16" stroke="#16291f" stroke-width="1.6"/><path d="M19 10 q3 4 6 0" stroke="#16291f" stroke-width="1.6" fill="none"/>'),d:()=>'Pests bite 8% softer.'},
+ snack:{max:5,name:'Treat pouch',icon:ic('#e0a15a','<path d="M12 18 q10 -8 20 0 l-2 16 q-8 4 -16 0z" fill="%"/><path d="M12 18 q10 4 20 0" stroke="#16291f" stroke-width="1.6" fill="none"/><circle cx="22" cy="27" r="3" fill="#16291f"/>'),d:()=>'+12% experience from every treat and kibble.'},
+ lucky:{max:5,name:'Lucky collar',icon:ic('#5fd08a','<circle cx="22" cy="20" r="10" stroke="%" stroke-width="4" fill="none"/><path d="M22 30 l-6 7 h12z" fill="#ffd36b"/>'),d:()=>'+8% chance that a hit is a big CHOMP for double damage.'},
+ bacon:{max:3,name:'Picnic basket',icon:ic('#ff8a6b','<path d="M8 20 h28 l-4 15 h-20z" fill="%"/><path d="M13 20 q9 -14 18 0" stroke="%" stroke-width="2.5" fill="none"/><path d="M10 26 h24 M11 31 h22" stroke="#16291f" stroke-width="1.4"/>'),d:()=>'Pests drop bacon more often, and bacon heals 10 more.'},
+ mommy:{max:3,name:"Mommy's favourite",icon:ic('#ff9fcb','<path d="M22 34 C6 24 12 10 22 17 C32 10 38 24 22 34Z" fill="%"/><path d="M15 9 l3 4 M29 9 l-3 4 M22 6 v5" stroke="%" stroke-width="2" stroke-linecap="round"/>'),d:()=>'Mommy comes to help sooner and from higher health, and her kisses heal more.'},
  mend:{max:5,name:'Belly rubs',icon:ic('#7fd98a','<path d="M14 30 q-4 -10 4 -12 v-6 a2 2 0 0 1 4 0 v6 a2 2 0 0 1 4 0 v1 a2 2 0 0 1 4 0 v2 a2 2 0 0 1 4 0 v5 q0 8 -8 8z" fill="%"/>'),d:()=>'Regain 0.5 health each second. Lady Goose throws fewer tantrums.'}
 };
 
@@ -555,26 +560,26 @@ function pickType(){const t=G.t,p=[['flea',5]];if(t>40)p.push(['squirrel',4]);if
 
 /* ---------- combat ---------- */
 function hit(e,d,kx,ky){
- if(e.dead)return;d*=G.might;e.hp-=d;e.flash=.1;const kb=e.type==='boss'?.15:e.type==='vacuum'?.4:1;e.kx+=(kx||0)*kb;e.ky+=(ky||0)*kb;
- if(G.txt.length<70)G.txt.push({x:e.x+rnd(-6,6),y:e.y-e.r,v:Math.round(d),l:.6});
+ if(e.dead)return;d*=G.might;const crit=G.pas.lucky&&Math.random()<.08*G.pas.lucky;if(crit)d*=2;e.hp-=d;e.flash=.1;const kb=e.type==='boss'?.15:e.type==='vacuum'?.4:1;e.kx+=(kx||0)*kb;e.ky+=(ky||0)*kb;
+ if(G.txt.length<70)G.txt.push(crit?{x:e.x+rnd(-6,6),y:e.y-e.r-4,v:Math.round(d)+'!',l:.75,c:'#ffd36b'}:{x:e.x+rnd(-6,6),y:e.y-e.r,v:Math.round(d),l:.6});
  if(G.t-sndT>.05){sndT=G.t;play('hit',.06);}
  if(e.hp<=0)kill(e);
 }
 function kill(e){
  e.dead=true;G.kills++;cxNote('e:'+e.type);play('pop',.05);G.gems.push({x:e.x,y:e.y,v:e.T.xp,mag:false});
- if(Math.random()<.012||e.type==='boss')G.gems.push({x:e.x+10,y:e.y,heart:true});
+ if(Math.random()<.012+.01*(G.pas.bacon||0)||e.type==='boss')G.gems.push({x:e.x+10,y:e.y,heart:true});
  const col=e.type==='boss'?'#cfe9ff':e.type==='sprinkler'?'#6cc4ff':'#e8dcc4';
  for(let i=0;i<(e.type==='boss'?40:6);i++)G.fx.push({x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),l:rnd(.3,.6),c:col});
  if(e.type==='boss'){G.bossOn=null;G.shake=.5;play('bossDown');}
 }
-function hurt(d){if(P.inv>0)return;P.hp-=d;if(P.lmood==='ok'&&P.lsince>15&&P.pat>12)P.pat=Math.max(12,P.pat-3);P.inv=.45;G.shake=.18;play('hurt');if(P.hp<=0){P.hp=0;end(false);}}
+function hurt(d){if(P.inv>0)return;d*=1-.08*(G.pas.armor||0);P.hp-=d;if(P.lmood==='ok'&&P.lsince>15&&P.pat>12)P.pat=Math.max(12,P.pat-3);P.inv=.45;G.shake=.18;play('hurt');if(P.hp<=0){P.hp=0;end(false);}}
 function gainXp(v){G.xp+=v;while(G.xp>=G.next){G.xp-=G.next;G.lvl++;G.next=Math.floor(5+G.lvl*6+G.lvl**1.6);G.pend++;}if(G.pend&&state==='play')levelUp();}
 
 /* ---------- Mommy's kisses ---------- */
-function startMom(){cxNote('f:mom');const a=rnd(0,TAU),d=Math.hypot(W,H)/2+40;G.mom={x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,ph:'in',t:0,c:0,step:0,heal:P.max*.45,hT:0,mw:0,ang:0};play('momIn');}
+function startMom(){cxNote('f:mom');const a=rnd(0,TAU),d=Math.hypot(W,H)/2+40;G.mom={x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,ph:'in',t:0,c:0,step:0,heal:P.max*(.45+.1*(G.pas.mommy||0)),hT:0,mw:0,ang:0};play('momIn');}
 function momUpdate(dt){
  for(const h of G.hearts){h.y+=h.vy*dt;h.x+=Math.sin(h.l*6+h.o)*14*dt;h.l-=dt;}G.hearts=G.hearts.filter(h=>h.l>0);
- if(!G.mom){if(G.t>=G.momReady&&P.hp<P.max*.3)startMom();return;}
+ if(!G.mom){if(G.t>=G.momReady&&P.hp<P.max*(.3+.06*(G.pas.mommy||0)))startMom();return;}
  const M=G.mom,tx=P.x+P.face*26,ty=P.y-6;M.t+=dt;
  if(M.ph==='in'){const dx=tx-M.x,dy=ty-M.y,d=Math.hypot(dx,dy);if(d<10){M.ph='kiss';M.t=0;}else{const st=Math.min(d,430*dt);M.x+=dx/d*st;M.y+=dy/d*st;M.step+=dt*16;}P.inv=Math.max(P.inv,.1);}
  else if(M.ph==='kiss'){const k=Math.min(1,dt*10);M.x+=(tx-M.x)*k;M.y+=(ty-M.y)*k;M.c=Math.min(1,M.c+dt*4);
@@ -583,7 +588,7 @@ function momUpdate(dt){
   if((M.hT-=dt)<=0){M.hT=.1;G.hearts.push({x:rnd(P.x-18,P.x+30),y:P.y-rnd(8,30),vy:-rnd(30,60),l:rnd(.8,1.3),o:rnd(0,6),s:rnd(.7,1.25)});}
   if((M.mw-=dt)<=0){M.mw=.45;G.txt.push({x:M.x+rnd(-6,6),y:M.y-70,v:'mwah!',l:.7,c:'#ff9fcb'});play('kiss');}
   if(M.t>1.8){M.ph='out';M.t=0;M.ang=rnd(0,TAU);G.txt.push({x:M.x,y:M.y-84,v:'Love you, babies!',l:1.6,c:'#ff9fcb'});}}
- else{M.c=Math.max(0,M.c-dt*4);M.x+=Math.cos(M.ang)*380*dt;M.y+=Math.sin(M.ang)*380*dt;M.step+=dt*16;if(M.t>1.6){G.mom=null;G.momReady=G.t+75;return;}}
+ else{M.c=Math.max(0,M.c-dt*4);M.x+=Math.cos(M.ang)*380*dt;M.y+=Math.sin(M.ang)*380*dt;M.step+=dt*16;if(M.t>1.6){G.mom=null;G.momReady=G.t+75-12*(G.pas.mommy||0);return;}}
  if(M.ph!=='out'||M.t<.4){const R=120;near(M.x,M.y-20,R,e=>{if(e.type==='boss')return;const dx=e.x-M.x,dy=e.y-M.y,d=Math.hypot(dx,dy)||1;if(d<R){e.kx+=dx/d*900*dt;e.ky+=dy/d*900*dt;}});G.EB=G.EB.filter(b=>Math.hypot(b.x-M.x,b.y-M.y)>R);}
 }
 
@@ -763,7 +768,7 @@ function update(dt){
  for(const g of G.gems){const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;
   if(d<G.magnet)g.mag=true;
   if(g.mag){const s=Math.max(260,520-d);g.x+=dx/d*s*dt;g.y+=dy/d*s*dt;}
-  if(d<P.r+8||Math.hypot(P.lx-g.x,P.ly-g.y)<P.lr+8){g.got=true;cxNote(g.heart?'t:bacon':g.v>=10?'t:goldbone':g.v>=2?'t:treat':'t:kibble');if(g.heart){P.hp=Math.min(P.max,P.hp+25);play('bacon');gooseFed('bacon');}else{if(g.v>=2)gooseFed(g.v);gainXp(g.v);play(g.v>=2?'treat':'kibble',.035);}}}
+  if(d<P.r+8||Math.hypot(P.lx-g.x,P.ly-g.y)<P.lr+8){g.got=true;cxNote(g.heart?'t:bacon':g.v>=10?'t:goldbone':g.v>=2?'t:treat':'t:kibble');if(g.heart){P.hp=Math.min(P.max,P.hp+25+10*(G.pas.bacon||0));play('bacon');gooseFed('bacon');}else{if(g.v>=2)gooseFed(g.v);gainXp(g.v*(1+.12*(G.pas.snack||0)));play(g.v>=2?'treat':'kibble',.035);}}}
  G.gems=G.gems.filter(g=>!g.got);
  if(G.gems.length>400){const old=G.gems.splice(0,100);let v=0;for(const g of old)if(!g.heart)v+=g.v;G.gems.push({x:P.x+rnd(-200,200),y:P.y+rnd(-200,200),v});}
 
@@ -1277,7 +1282,12 @@ const CXLIST=[
   mend:'Belly rubs slowly heal the pair, and a well-rubbed puppy throws fewer tantrums.',
   chew:'A knotted rope toy to work out her frustrations on. Something to chomp makes every tantrum blow over sooner.',
   train:'Puppy school, with treats. She grumbles a little longer before she loses it, and settles faster when Beano sits beside her.',
-  terror:'Eight pounds of pure fury. When Lady Goose throws a tantrum now, the pests feel it too.'}).map(([k,lore])=>{const u=UP[k];return {id:'u:'+k,name:u.name,kind:u.w?'Weapon':'Passive gift',img:()=>u.icon,lore,
+  terror:'Eight pounds of pure fury. When Lady Goose throws a tantrum now, the pests feel it too.',
+  armor:'A hand-knitted sweater, a little lumpy and very warm. Pest bites barely get through the wool.',
+  snack:'A little pouch of training treats clipped to the collar. Every snack makes the pups a bit wiser.',
+  lucky:'A green collar with a gold charm. Now and then a bite lands just right: CHOMP!',
+  bacon:"A picnic basket left out on the lawn. The pests keep dropping bacon, and nobody is complaining.",
+  mommy:"Everyone knows who Mommy's favourites are. She comes out sooner, and her kisses heal even more."}).map(([k,lore])=>{const u=UP[k];return {id:'u:'+k,name:u.name,kind:u.w?'Weapon':'Passive gift',img:()=>u.icon,lore,
   how:k==='bolt'?'Start a run to learn more.':'Choose it on a level-up to learn more.',stats:n=>[['Kind',u.w?'Weapon':'Passive'],['Max level',u.max],['First level',u.d(0)],['Times taken',n]]};}),
  [{id:'f:beano',name:'Sir Beano',kind:'Hero',always:1,img:()=>cxImg(SPR.beano),lore:'Bravest bichon of the household, in a knight\'s helmet and a blue cape. He fears nothing in the yard except, possibly, Bath Time.',stats:()=>[['Breed','Bichon Frisé'],['Weight','18 lb'],['Title','Knight of the Courtyard']]},
   {id:'f:goose',name:'Lady Goose',kind:'Hero',always:1,img:()=>cxImg(SPR.lucy),lore:'A maltese puppy, small but fearless, with a pink bow. She throws every other tennis ball. Her patience runs low when she is hungry, when Beano runs her ragged, or when she gets bitten, and then she throws a tantrum: a pounce, the zoomies, a sit-in, stealing the ball or a yapping fit. Stand still beside her when she grumbles and she may settle down.',stats:()=>[['Breed','Maltese'],['Weight','8 lb'],['Tantrums thrown',CX.seen['x:tantrum']||0],['Calmed by Beano',CX.seen['x:calm']||0],['Calmed by Mommy',CX.seen['x:momcalm']||0],['Title','Lady of the Lawn']]},
@@ -1290,6 +1300,7 @@ const CXLIST=[
 const CXTABS=['Pests','Gifts','Treats & friends'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.30','Dec 15, 2026','Five new gifts',['Cozy sweater: pests bite softer.','Treat pouch: more experience from every treat.','Lucky collar: some hits are a big CHOMP for double damage, shown in gold.','Picnic basket: more bacon from pests, and bacon heals more.',"Mommy's favourite: Mommy comes sooner and from higher health, and her kisses heal more."]],
  ['1.29','Dec 14, 2026','Home Screen icon',['On an iPhone, Add to Home Screen now gives Sir Beano his own icon: Beano and Lady Goose on the lawn.','Opened from that icon, the game runs full screen without Safari\'s toolbars.']],
  ['1.28','Dec 14, 2026','Lucky number 7',['Mommy\'s jersey now has a number 7 on the front.']],
  ['1.27','Dec 14, 2026',"More tops for Mommy",['Eight new tops for Mommy in Dress up: blouse, hoodie, cardigan, blazer, flannel shirt, a number 7 jersey, a dress and overalls.','The dress and the overalls are one piece, so they replace her bottoms while she wears them.','Sweaters, hoodies, cardigans, blazers and flannels have long sleeves in the same colour.']],
