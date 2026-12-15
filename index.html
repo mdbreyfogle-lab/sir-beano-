@@ -153,7 +153,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.32';
+const GAME_VERSION='1.33';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -226,8 +226,8 @@ const HEROES={
   lore:'Twenty-five pounds of scruffy, sandy terrier mix, with flyaway ears and the happiest grin in the yard. Chupston T. Bosworth never hurries, never worries, and never lets a pest past him. His bark rattles the fence.'},
  booty:{name:'Bootybutt',short:'Bootybutt',he:'he',breed:'Miniature dachshund',lb:15,col:'#e5484d',sc:.95,start:'orbit',perk:'Every weapon hits 10% harder. Starts with the Squeaky toys too.',
   need:'Chase off Bath Time, the boss.',prog:()=>CX.seen['e:boss']?'Done!':'Bath Time arrives at 3:00.',
-  harness:1,coat:{base:'#8a5433',dark:'#5e3520',light:'#b28763',muzzle:'#a69c94',frost:'#b9aea4',paw:'#d6c3a4',nose:'#191313'},
-  lore:'A long, low, fifteen-pound miniature dachshund with a distinguished grey muzzle, big soulful eyes and his trusty red harness. Bootybutt waddles into every fight squeaking a toy, and leaves it squeaking too.'},
+  harness:1,coat:{base:'#8a5433',dark:'#5e3520',light:'#b28763',muzzle:'#e4dbd0',frost:'#efe8de',paw:'#d6c3a4',nose:'#191313'},
+  lore:'A long, low, fifteen-pound miniature dachshund with a distinguished white muzzle, big soulful eyes and his trusty red harness. Bootybutt waddles into every fight squeaking a toy, and leaves it squeaking too.'},
  bin:{name:'The Binster',short:'The Binster',he:'she',breed:'Miniature dachshund',lb:10,col:'#ff7eb6',sc:.84,girl:1,start:'zap',perk:'Small and speedy: 12% faster, and she pulls treats in from 30% farther away. Starts with the Bone rain too.',
   need:'Reach level 20 in one run.',prog:()=>`Highest level so far: ${CX.seen['x:lvl']||0}`,
   coat:{base:'#b8642c',dark:'#8a4520',light:'#d08a55',muzzle:'#b07a55',frost:'#d9b89c',nose:'#161111'},
@@ -1435,6 +1435,7 @@ CXLIST.push(Object.keys(TRINK).map(k=>({id:'k:'+k,name:TRNAME[k],kind:'Trinket',
 const CXTABS=['Pests','Gifts','Treats & friends','Trinkets'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.33','Dec 15, 2026','Bootybutt\'s white face',['Bootybutt\'s muzzle and brows are whiter, as in real life.']],
  ['1.32','Dec 15, 2026','New pups to unlock',['Defend the yard now asks who leads the run. Lady Goose comes along with every pup.','Chupston T. Bosworth, a 25 lb terrier mix in blue: unlock him by holding the yard for 5 minutes in one run. He is big and sturdy, and starts with the Big bark too.','Bootybutt, a 15 lb miniature dachshund in red: unlock him by chasing off Bath Time. His weapons hit harder, and he starts with the Squeaky toys too.','The Binster, a 10 lb miniature dachshund in pink: unlock her by reaching level 20 in one run. She is quick, pulls treats in from farther away, and starts with the Bone rain too.','Locked pups show their goal and your progress, and each one has a Bestiary entry.']],
  ['1.31','Dec 15, 2026','Trinkets',['Seven trinkets to unlock by chasing off pests, counting every run you have played: a name tag (50), a jingle bell (250), a butterfly friend (500), a balloon (1,000), little wings (2,500), sparkles (5,000) and a golden halo (10,000).','Wear them in Dress up on the new Trinket row, in any colour, on Sir Beano, Lady Goose or Mommy.','A new Trinkets tab in the Bestiary tells the story of each one and how close the next is.']],
  ['1.30','Dec 15, 2026','Five new gifts',['Cozy sweater: pests bite softer.','Treat pouch: more experience from every treat.','Lucky collar: some hits are a big CHOMP for double damage, shown in gold.','Picnic basket: more bacon from pests, and bacon heals more.',"Mommy's favourite: Mommy comes sooner and from higher health, and her kisses heal more."]],
