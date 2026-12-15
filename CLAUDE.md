@@ -52,7 +52,7 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
   (state `pick`); `heroSetup()` applies the pup's start weapon and stats in `begin()`/`watch()`; `drawHero()` draws the leader in play and
   in the HD-2D bake. Unlocks are `c:<id>` entries in `sb-codex`, set by `heroUnlock()`: Chupston at 5:00 in one run, Bootybutt for chasing
   off Bath Time, the Binster at level 20 (`x:lvl` keeps the highest level). Their sprites are `drawTerrier()` and `drawDoxie()` with the
-  coat colours in each `HEROES` entry. Dress up and the menu lawn still show Sir Beano. On the pause and end lawns (`heroTick`) the pup being played takes Beano's spot (`HP.lead`), and during pause every other unlocked pup dances at the back (`hpGuests`).
+  coat colours in each `HEROES` entry. Dress up and the menu lawn still show Sir Beano. On the pause and end lawns (`heroTick`) the pup being played takes Beano's spot (`HP.lead`), and during pause every other unlocked pup dances at the back (`hpGuests`). Unlocked pups also wave hello on the opening splash (`spGuests`).
 - Difficulty: `DIFF` holds each level's multipliers (spawns, pest health, damage, speed, swarms, Mommy's timing, Goose's patience);
   `DF()` reads the run's level from `G.diff`. Medium is all 1s, the original game. It changes only on the main menu.
 - Sheldorini (the family's black cat) is a random helper like Mommy: `shelUpdate(dt)` runs a visit in `G.shel` (`in` → `swipe` → `out`), knocking back and hurting nearby pests, then schedules `G.shelNext`. He is drawn by `drawShel()` and baked as `S.shel` in `hdBuild()`; claw slashes live in `G.claws` and are drawn in `drawFx()`. The Bestiary entry is `f:shel`.

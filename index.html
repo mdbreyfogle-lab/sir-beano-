@@ -153,7 +153,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelR
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Game version: bump this with every update so the menu shows which copy is running. */
-const GAME_VERSION='1.36';
+const GAME_VERSION='1.37';
 /* In the TV app, saves live in the app itself (window.SirBeanoApp), so they are the same whether the game
    was loaded online or from the copy bundled in the app. Elsewhere they use the browser's localStorage. */
 const APPSTORE=window.SirBeanoApp||null;
@@ -1499,6 +1499,7 @@ CXLIST.push(Object.keys(TRINK).map(k=>({id:'k:'+k,name:TRNAME[k],kind:'Trinket',
 const CXTABS=['Pests','Gifts','Treats & friends','Trinkets'];
 /* ---------- changelog: every version, newest first. Add an entry whenever GAME_VERSION goes up. ---------- */
 const CHANGES=[
+ ['1.37','Dec 15, 2026','Hello from everyone',['Every pup you have unlocked now says hello on the opening screen with Lady Goose, Mommy and Sir Beano.','Chupston and Bootybutt hop and wag at either end of the lawn, and the Binster sits at Mommy\'s feet.']],
  ['1.36','Dec 15, 2026','Everyone dances',['The pup you are playing now leads the pause-screen dance party with Lady Goose and Mommy.','Every pup you have unlocked joins the dance party on the pause lawn. Sir Beano joins in too when another pup is leading.']],
  ['1.35','Dec 15, 2026','Sheldorini',['Sheldorini the black cat now drops by every minute or two. He trots up beside the pups and swipes the nearby pests away with big claw slashes, then strolls off.','He comes a little more often on Easy and less often on Hard.','He has his own entry in the Bestiary under Treats & friends.']],
  ['1.34','Dec 15, 2026','Difficulty',['A Difficulty setting on the main menu: Easy, Medium or Hard. Medium is the game as it was.','Easy: fewer, softer and slower pests, bites do half damage, Mommy comes more often, and Lady Goose stays patient longer.','Hard: more pests, tougher and faster, bites hurt more, and Mommy comes less often.','Each difficulty keeps its own longest watch. Pups, trinkets and the Bestiary unlock on any difficulty.']],
@@ -1627,8 +1628,13 @@ function drawDox(wag){const g=DOX.getContext('2d');g.setTransform(1,0,0,1,0,0);g
  g.putImageData(new ImageData(o,W,H),0,0);}
 const SP={t:0,fx:[]};
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!ac||ac.state!=='running')initAudio();},true));
+/* Unlocked pups say hello on the splash lawn (the third one at Mommy's feet), hopping and wagging, facing the middle. */
+function spGuests(g,t,front){const ks=Object.keys(HEROES).filter(k=>k!=='beano'&&heroOpen(k)),X=[[146,-7],[22,-7],[86,3]];
+ ks.forEach((h,i)=>{if(i>=X.length||(i===2)!==!!front)return;const x=X[i][0],ph=i*1.7+.6,hop=Math.abs(Math.sin(t*3.2+ph))*3,f=x>=85?-1:1,k=.74,y0=HP.GY+X[i][1];
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x,y0,13*k,2*k,0,0,TAU);g.fill();
+  g.save();g.translate(x,y0-hop);g.scale(f*k,k);g.translate(0,-17);drawHero(g,0,Math.sin(t*2+ph)*.6,Math.sin(t*12+ph)*5,h);g.restore();});}
 function splash(){state='splash';SP.t=0;SP.fx=[];initAudio();
- show(`<div class="splashscr"><canvas class="doxcv" id="doxcv" width="64" height="40" role="img" aria-label="Doodle Ranch logo: a reddish-brown dachshund in a straw hat"></canvas><h2 class="studio">A Doodle Ranch Production</h2><p class="dedic">For my loving wife; you're the hero in all of our stories.<span>— mb</span></p><canvas class="herocv" id="wavecv" role="img" aria-label="Lady Goose, Mommy and Sir Beano waving hello"></canvas><button class="btn" id="cont">${TV?'Press OK to continue':'Click to continue'}</button><p class="memory">In loving memory of Vinnie, Jasper and Tucker</p></div>`);
+ show(`<div class="splashscr"><canvas class="doxcv" id="doxcv" width="64" height="40" role="img" aria-label="Doodle Ranch logo: a reddish-brown dachshund in a straw hat"></canvas><h2 class="studio">A Doodle Ranch Production</h2><p class="dedic">For my loving wife; you're the hero in all of our stories.<span>— mb</span></p><canvas class="herocv" id="wavecv" role="img" aria-label="Lady Goose, Mommy and Sir Beano waving hello${Object.keys(HEROES).filter(k=>k!=='beano'&&heroOpen(k)).map(k=>', with '+HEROES[k].short).join('')}"></canvas><button class="btn" id="cont">${TV?'Press OK to continue':'Click to continue'}</button><p class="memory">In loving memory of Vinnie, Jasper and Tucker</p></div>`);
  document.getElementById('cont').onclick=e=>{e.stopPropagation();leaveSplash();};}
 function leaveSplash(){if(state==='splash')startMenu();}
 ov.addEventListener('click',()=>{if(state==='splash')leaveSplash();});
@@ -1638,7 +1644,7 @@ function splashTick(dt){SP.t+=dt;const t=SP.t;
  const g=c.getContext('2d'),s=c.width/HP.W;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(s,0,0,s,0,0);
  const gr=g.createRadialGradient(85,HP.GY,4,85,HP.GY,80);gr.addColorStop(0,'rgba(80,150,95,.35)');gr.addColorStop(1,'rgba(80,150,95,0)');g.fillStyle=gr;g.beginPath();g.ellipse(85,HP.GY,85,9,0,0,TAU);g.fill();
  const L={x:46,h:Math.abs(Math.sin(t*3.2))*3,f:1,st:0,bob:0,r:0,wave:t*7},B={x:124,h:Math.abs(Math.sin(t*3.2+1.4))*3,f:-1,st:0,bob:0,wav:Math.sin(t*3)*3,r:0,wave:t*6+1},M={x:85,h:0,st:0,c:0,blow:false,r:Math.sin(t*1.6)*.03,wave:t*5.5};
- hpMom(g,M);hpPup(g,L,0);hpPup(g,B,1);
+ spGuests(g,t);hpMom(g,M);hpPup(g,L,0);hpPup(g,B,1);spGuests(g,t,1);
  if(Math.random()<dt*1.2)SP.fx.push({x:rnd(30,140),y:50,vy:-14,life:1.6});
  SP.fx=SP.fx.filter(f=>(f.life-=dt)>0);for(const f of SP.fx){f.y+=f.vy*dt;g.globalAlpha=Math.min(1,f.life);drawHeart(g,f.x+Math.sin(f.life*4)*2,f.y,2.6);}g.globalAlpha=1;}
 function pickHero(){state='pick';HP.mode='play';
