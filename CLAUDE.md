@@ -56,6 +56,7 @@ through the Android TV app in `tv-app/`, and changes are often requested remotel
 - Difficulty: `DIFF` holds each level's multipliers (spawns, pest health, damage, speed, swarms, Mommy's timing, Goose's patience);
   `DF()` reads the run's level from `G.diff`. Medium is all 1s, the original game. It changes only on the main menu.
 - Sheldorini (the family's black cat) is a random helper like Mommy: `shelUpdate(dt)` runs a visit in `G.shel` (`in` → `swipe` → `out`), knocking back and hurting nearby pests, then schedules `G.shelNext`. He is drawn by `drawShel()` and baked as `S.shel` in `hdBuild()`; claw slashes live in `G.claws` and are drawn in `drawFx()`. The Bestiary entry is `f:shel`.
+- Christmas: `XMAS` is true from December 1 to January 6. `XHAT` (off only while `wdTick` draws the Dress up preview) puts `hat(…,'santa')` on every character, antlers and a red nose on Goose and a red sweater on Mommy. `xmasPests()` adds hats to the `TYPES` sprites (positions in `XPEST`) before `hdBuild()`. `show()` adds the twinkling lights (`xLights()`) and "Merry Christmas!" on the screens in `XSCR`.
 - Lady Goose's tantrums: patience `P.pat` drains in `gooseTick`; `gooseWarn` → `gooseFight` (types in `TANTRUMS`) →
   `gooseEnd` (the roar), or `gooseCalm` when Beano stands still beside her or Mommy arrives. Tantrums are never lethal.
 - Characters drawn from the owner's family: Beano, Lady Goose and "Mommy" (the owner's wife, who comes in at low
